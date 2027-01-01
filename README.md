@@ -52,4 +52,4 @@ Builds are signed with the test key in `android/app/test.keystore`. That is fine
 
 Tests: `tests/prove.cjs` (every shot can be made), `tests/cheat.cjs` (flying along the edges does not win), `tests/back.cjs` (Back asks before leaving), `tests/power.cjs` (what each bullet breaks), `tests/fit.cjs` (every screen on eight phone sizes), `tests/hand.cjs` (real touches). `tests/survive.cjs` (a whole Survival run). Serve the folder on port 8125 first.
 
-The signature on the opening screen is drawn from the font Mr De Haviland (SIL Open Font License).
+The signature on the opening screen is drawn from the font Mr Dafoe (SIL Open Font License).

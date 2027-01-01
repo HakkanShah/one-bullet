@@ -207,6 +207,6 @@ body.wrong::after,body.alarm::after{content:"";position:fixed;inset:0;pointer-ev
 @media (min-aspect-ratio:1/1){#sv{min-height:52px}#sv b,#sv small{font-size:27px}#sv svg{width:24px;height:24px}}
 
 /* the maker's signature, written on the opening screen */
-#sign{display:none}.first #sign{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 20px);display:flex;justify-content:center;align-items:center;gap:9px;color:#f3e6d8}#sign span{font-size:15px;opacity:0}#sign svg{height:38px;width:auto;overflow:visible;clip-path:inset(-10% 100% -10% -5%)}
+#sign{display:none}.first #sign{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 20px);display:flex;justify-content:center;align-items:center;gap:9px;color:#f3e6d8}#sign span{font-size:15px;opacity:0}#sign svg{height:34px;width:auto;overflow:visible;clip-path:inset(-10% 100% -10% -5%)}
 .go.first #sign span{animation:soft .5s 1.5s both}.go.first #sign svg{animation:ink 1s 1.75s both cubic-bezier(.45,.1,.4,1)}@keyframes soft{to{opacity:.75}}@keyframes ink{to{clip-path:inset(-10% -5% -10% -5%)}}
 .first #wait{bottom:calc(env(safe-area-inset-bottom) + 84px)}
