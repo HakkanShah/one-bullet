@@ -1,17 +1,7 @@
 {
   "name": "outprompt",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "cannon-es": "^0.20.0",
-    "esbuild": "^0.28.2",
-    "three": "^0.160.0"
-  }
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node tests/recipes.test.mjs" }
 }

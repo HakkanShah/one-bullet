@@ -1,11 +1,21 @@
 # Outprompt
 
-You're the AI now. Browser prototype of a 3D puzzle about cheating an AI judge that only knows what its one flat photo shows.
+**You're the AI now.** A 3D comedy puzzle. The screen is an AI's eye. It asks for a wizard, you hold a traffic cone over a cat, and in one flat photo it believes you. Then the camera swings round and shows what it really was.
 
-Open `index.html` in a browser (needs internet for three.js and cannon-es).
+## Run it
+It is plain HTML and JavaScript with no build step, and works offline. Serve the folder and open it:
 
-- **Requests:** make it shorter, make it bigger, make everything blue, stack 5 high, 10 pieces from max 5 blocks.
-- **Honest** answers keep you alive. **Cheats** damage the AI, which then patches that trick and opens a new blind spot.
-- **Contradictory slabs** dropped on each other crash it.
+    python3 -m http.server 8000
 
-Tuning values are at the top of the script in `index.html`. `npm install && node test.js` runs the automated playthrough (needs Playwright).
+## Where things are
+| File | What it holds |
+|---|---|
+| `js/recipes.js` | The 40 things the AI can mistake, and the matching logic. Add a line to `list` to add one. |
+| `js/props.js` | The 24 props, modelled in code. |
+| `js/opponents.js` | The five AIs, their quirks and their lines. |
+| `js/game.js` | Rounds, touch controls, photo, reveal, album. Tuning values are at the top. |
+| `js/audio.js` | Synthesised sound and music. |
+| `vendor/` | three.js and fonts, with their licences. |
+
+## Tests
+`npm test` checks that every recipe can be solved with every prop it allows. `node tests/play.cjs ai0` (to `ai4`, `hand`, `free`, `menu`, `wide`) plays the real page in a browser and needs Playwright.
