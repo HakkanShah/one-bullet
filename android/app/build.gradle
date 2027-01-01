@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' }
+
+// The game itself is the web page in the repository root. It is copied in on every build.
+def game = tasks.register('copyGame', Sync) {
+    from(rootProject.file('..')) { include 'index.html', 'style.css', 'js/**', 'vendor/**' }
+    into layout.buildDirectory.dir('game/www')
+}
+
+def keys = new Properties()
+def keyFile = rootProject.file('keystore.properties')
+if (keyFile.exists()) keyFile.withInputStream { keys.load(it) }
+
+android {
+    namespace 'com.hakkanshah.outprompt'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.hakkanshah.outprompt'
+        minSdk 29
+        targetSdk 36
+        versionCode 1
+        versionName '0.4.0'
+    }
+    signingConfigs {
+        // Shared test key, so a new test build installs over the old one. Never used for the Play Store.
+        debug { storeFile file('debug.keystore'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' }
+        if (keyFile.exists()) release { storeFile file(keys.storeFile); storePassword keys.storePassword; keyAlias keys.keyAlias; keyPassword keys.keyPassword }
+    }
+    buildTypes { release { minifyEnabled false; if (keyFile.exists()) signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets.main.assets.srcDir layout.buildDirectory.dir('game')
+}
+tasks.named('preBuild') { dependsOn game }

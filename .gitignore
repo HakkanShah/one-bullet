@@ -1,2 +1,10 @@
 node_modules/
 *.png
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/keystore.properties
+*.apk
+*.aab
+*.jks
