@@ -5,3 +5,5 @@ key.properties
 *.jks
 .idea/
 *.iml
+*.keystore
+*.p12

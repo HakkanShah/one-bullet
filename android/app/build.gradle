@@ -1,6 +1,6 @@
 plugins { id 'com.android.application' }
 
-// The Play Store key is never kept in the repo. Without android/key.properties, builds use the test key.
+// The release key is never kept in the repo. Without android/key.properties, builds use your own debug key and cannot update the official app.
 def keyFile = rootProject.file('key.properties')
 def key = new Properties()
 if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
@@ -26,16 +26,20 @@ android {
         applicationId 'com.hakkanshah.onebullet'
         minSdk 26
         targetSdk 36
-        versionCode 12
-        versionName '1.8.2'
+        versionCode((findProperty('code') ?: 13) as int)
+        versionName((findProperty('name_') ?: '1.9') as String)
+        // Where new versions come from. -Pfeed=http://... points a build at a test server.
+        def feed = findProperty('feed')
+        buildConfigField 'String', 'FEED', "\"${feed ?: 'https://api.github.com/repos/HakkanShah/one-bullet/releases/latest'}\""
+        buildConfigField 'String', 'FILES', "\"${feed ? feed.substring(0, feed.lastIndexOf('/') + 1) : 'https://github.com/HakkanShah/one-bullet/releases/download/'}\""
+        manifestPlaceholders = [cleartext: feed != null]
     }
+    buildFeatures { buildConfig true }
     signingConfigs {
-        test { storeFile file('test.keystore'); storePassword 'android'; keyAlias 'test'; keyPassword 'android' }
-        if (keyFile.exists()) play { storeFile rootProject.file(key.storeFile); storePassword key.storePassword; keyAlias key.keyAlias; keyPassword key.keyPassword }
+        if (keyFile.exists()) official { storeFile rootProject.file(key.storeFile); storePassword key.storePassword; keyAlias key.keyAlias; keyPassword key.keyPassword }
     }
     buildTypes {
-        debug { signingConfig signingConfigs.test }
-        release { signingConfig keyFile.exists() ? signingConfigs.play : signingConfigs.test; minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt') }
+        release { signingConfig keyFile.exists() ? signingConfigs.official : signingConfigs.debug; minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt') }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

@@ -1,17 +1,23 @@
 package com.hakkanshah.onebullet;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
+import android.provider.Settings;
 import android.view.DisplayCutout;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -29,7 +35,9 @@ import java.util.Map;
 public class MainActivity extends Activity {
     private static final String HOST = "game.onebullet.local", HOME = "https://" + HOST + "/index.html";
     private static final Map<String, String> TYPES = Map.of("html", "text/html", "js", "text/javascript", "css", "text/css", "json", "application/json", "webp", "image/webp", "mp3", "audio/mpeg", "woff2", "font/woff2");
+    static final String UPDATE = "com.hakkanshah.onebullet.UPDATE";
     private WebView web;
+    private boolean showUpdate; // opened from the notification
     private int lost; // times in a row the page died before it finished loading
 
     @Override protected void onCreate(Bundle saved) {
@@ -41,6 +49,9 @@ public class MainActivity extends Activity {
             getWindow().setAttributes(p);
         }
         cool();
+        showUpdate = UPDATE.equals(getIntent().getAction()) && saved == null;
+        Updates.changed = () -> runOnUiThread(this::tellPage);
+        Updates.opened(this);
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
         open();
     }
@@ -70,6 +81,7 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
+        s.setBlockNetworkLoads(true); // the game itself never goes online; only Updates does
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return file(r); }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return !HOST.equals(r.getUrl().getHost()); }
@@ -125,11 +137,37 @@ public class MainActivity extends Activity {
     /** Back closes an open page, or the game asks before leaving. Only its Quit button leaves. */
     private void back() { if (web == null) { finish(); return; } web.evaluateJavascript("!!(window.onebullet&&onebullet.back())", used -> { if (!"true".equals(used)) moveTaskToBack(true); }); }
 
-    private final class Phone { @android.webkit.JavascriptInterface public void quit() { runOnUiThread(() -> finishAndRemoveTask()); } }
+    private void tellPage() { if (web != null) web.evaluateJavascript("window.onUpdate&&onUpdate(" + Updates.json(this) + ")", null); }
+
+    /** What the page may ask of the phone. Only the game's own files are ever loaded, so only they can call this. */
+    private final class Phone {
+        @JavascriptInterface public void quit() { runOnUiThread(() -> finishAndRemoveTask()); }
+        @JavascriptInterface public String updates() { return Updates.json(MainActivity.this); }
+        @JavascriptInterface public boolean fromNote() { boolean s = showUpdate; showUpdate = false; return s; }
+        @JavascriptInterface public void check() { Updates.checkNow(MainActivity.this); }
+        @JavascriptInterface public void update() { Updates.updateNow(MainActivity.this); }
+        @JavascriptInterface public void auto(boolean on) { Updates.setAuto(MainActivity.this, on); runOnUiThread(MainActivity.this::tellPage); }
+        @JavascriptInterface public void allow() { runOnUiThread(MainActivity.this::allow); }
+        @JavascriptInterface public void alerts() { runOnUiThread(MainActivity.this::alerts); }
+    }
+
+    /** The one switch Android needs before updates can go in with no questions. */
+    private void allow() { try { startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); } catch (RuntimeException none) { /* this phone has no such page */ } }
+
+    /** Asks to show notifications. If Android will not ask again, opens the phone's page for it. */
+    private void alerts() {
+        boolean asked = Updates.prefs(this).getBoolean("asked", false);
+        if (Build.VERSION.SDK_INT >= 33 && !Updates.canNotify(this) && (!asked || shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS))) { Updates.prefs(this).edit().putBoolean("asked", true).apply(); requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, 1); }
+        else try { startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())); } catch (ActivityNotFoundException none) { /* this phone has no such page */ }
+    }
+    @Override public void onRequestPermissionsResult(int code, String[] names, int[] results) { tellPage(); }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); if (UPDATE.equals(i.getAction())) { showUpdate = true; tellPage(); } }
 
     @SuppressWarnings("deprecation") @Override public void onBackPressed() { back(); }
     @Override public void onWindowFocusChanged(boolean has) { super.onWindowFocusChanged(has); if (has) fullScreen(); }
     @Override protected void onPause() { if (web != null) web.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); if (web != null) web.onResume(); }
-    @Override protected void onDestroy() { if (web != null) web.destroy(); super.onDestroy(); }
+    @Override protected void onStart() { super.onStart(); Updates.onScreen = true; }
+    @Override protected void onStop() { Updates.onScreen = false; Updates.left(this); super.onStop(); }
+    @Override protected void onResume() { super.onResume(); if (web != null) web.onResume(); Updates.back(this); tellPage(); }
+    @Override protected void onDestroy() { if (isFinishing()) Updates.changed = null; if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
 }

@@ -7,4 +7,11 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
+    <string name="channel">New versions</string>
+    <string name="available">One Bullet %1$s is out</string>
+    <string name="ready">One Bullet %1$s is ready to install</string>
+    <string name="updated">One Bullet was updated to %1$s</string>
+    <string name="tap">Tap to update.</string>
+    <string name="play">Tap to play.</string>
+    <string name="update">Update</string>
 </resources>
