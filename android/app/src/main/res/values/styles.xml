@@ -3,7 +3,7 @@
     <color name="night">#08070B</color>
     <color name="shot">#C4101F</color>
     <style name="Game" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/night</item>
+        <item name="android:windowBackground">@drawable/splash</item>
         <item name="android:colorBackground">@color/night</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>

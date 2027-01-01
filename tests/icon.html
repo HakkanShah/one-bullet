@@ -1,6 +1,6 @@
 <!DOCTYPE html><meta charset=utf-8><base href="/"><style>body{margin:0;background:#a11}</style><script type=module>
-// Draws the app icon from the game's own bullet, on a clear ground
+// Draws the game's own bullet on a clear ground: for the app icon, or with ?side for the loading screen
 import { THREE, V } from './js/world.js'; import { env } from './js/assets.js'; import { shell, spin, skin, wear, cone } from './js/fx.js';
 const gl = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); gl.setSize(1296, 1296); document.body.append(gl.domElement); gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.5; const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(16, 1, .1, 20), e = await env(gl, 'studio'); s.environment = e.light; wear(0); skin.envMapIntensity = .9; skin.color.set('#f2a266'); cone.visible = false; const a = new THREE.DirectionalLight('#fff3e0', 5); a.position.set(-3, 4, 4); const b = new THREE.DirectionalLight('#ff8a60', 3); b.position.set(4, -2, 2); s.add(a, b, shell);
-shell.scale.setScalar(1.15); shell.position.set(0, 0, 0); shell.quaternion.setFromUnitVectors(V(0, 0, -1), V(.62, .72, .34).normalize()); spin.rotation.y = 1.9; c.position.set(-.02, -.02, 4.1); c.lookAt(.02, .025, 0); await document.fonts.load('800 italic 30px Barlow'); gl.render(s, c); window.ok = 1;
+const side = location.search === '?side'; shell.scale.setScalar(1.15); shell.position.set(0, 0, 0); shell.quaternion.setFromUnitVectors(V(0, 0, -1), (side ? V(1, .0, .12) : V(.6, .66, .5)).normalize()); spin.rotation.y = 1.9; c.position.set(-.02, -.02, 4.1); c.lookAt(.02, .025, 0); await document.fonts.load('800 italic 30px Barlow'); gl.render(s, c); window.ok = 1;
 </script>
