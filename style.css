@@ -200,11 +200,9 @@ body.wrong::after,body.alarm::after{content:"";position:fixed;inset:0;pointer-ev
 #ask button{flex:1;min-height:66px;padding:0 10px;clip-path:var(--plate);border-radius:0;font:italic 800 25px/1 Barlow,Arial,sans-serif;color:#fff;background:#ffffff1f}#ask #stay{flex:1.7;background:var(--red)}
 #ask button:focus-visible{outline:3px solid #fff;outline-offset:-5px}@keyframes askin{from{transform:scale(.9);opacity:0}}
 
-#sv{display:flex;align-items:center;gap:14px;min-height:70px;padding:0 26px;color:#fff;text-shadow:none;background:var(--steel);box-shadow:inset 0 1px #fff4;clip-path:var(--plate);border-radius:0}#sv svg{color:#ffb45a;flex:none}#sv b{font:italic 800 34px/1 Barlow,Arial,sans-serif}#sv small{margin-left:auto;font:italic 800 34px/1 Barlow,Arial,sans-serif;color:#ffb45a}#sv #svNote{font-size:19px;color:#fff;opacity:.8}#sv small[hidden],#svTop:empty{display:none}#sv:disabled{opacity:.6}
+#sv{position:relative}#sv svg{color:#ffb45a}#sv svg{grid-area:1/1}#svTop{grid-area:1/1;transform:translateX(19px);font:italic 800 19px/1 Barlow,Arial,sans-serif;color:#ffb45a}#sv:has(#svTop:not(:empty)) svg{transform:translateX(-10px)}#sv[hidden]{display:none!important}#home nav:has(#sv:not([hidden])) button{font-size:clamp(16px,4.6vw,19px);flex:1 1 0;min-width:0}#home nav{gap:8px}
 .pips{display:inline-flex;gap:5px;margin-left:12px;vertical-align:-3px}.pips i{width:9px;height:18px;border-radius:5px 5px 1px 1px/9px 9px 1px 1px;background:#fff3}.pips i.on{background:var(--red)}
 #end.sv #again{display:none}#end.sv #marks .sum{grid-column:1/-1;flex-direction:row;justify-content:center;align-items:baseline;gap:12px;opacity:1;font-size:26px}#marks .sum b{font:italic 800 64px/1 Barlow,Arial,sans-serif;color:#ffb45a}#end.sv #stat{font-size:24px}
-@media (max-height:700px) and (max-aspect-ratio:1/1){#sv{min-height:58px}}
-@media (min-aspect-ratio:1/1){#sv{min-height:52px}#sv b,#sv small{font-size:27px}#sv svg{width:24px;height:24px}}
 
 /* the maker's signature, written on the opening screen */
 #sign{display:none}.first #sign{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 20px);display:flex;justify-content:center;align-items:center;gap:9px;color:#f3e6d8}#sign span{font-size:15px;opacity:0}#sign svg{height:34px;width:auto;overflow:visible;clip-path:inset(-10% 100% -10% -5%)}
