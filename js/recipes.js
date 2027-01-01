@@ -116,3 +116,6 @@ export function layout(rec, ids, info) {
   }
   P.forEach(p => p.d = p.size / (LENS * p.r)); return P;
 }
+
+// A picture for every request, so nobody has to know the English word.
+export const ICON = { WIZARD: '🧙', 'ICE CREAM': '🍦', 'HUMAN FACE': '🙂', ANGEL: '😇', KING: '👑', UNICORN: '🦄', 'BIRTHDAY CAKE': '🎂', SNOWMAN: '⛄', CYCLOPS: '👁️', ALIEN: '👽', GHOST: '👻', ROBOT: '🤖', 'GIANT MONSTER': '🦖', 'UFO ABDUCTION': '🛸', SKYDIVER: '🪂', 'FLYING HOUSE': '🎈', 'HOUSE FIRE': '🔥', HELICOPTER: '🚁', ROCKET: '🚀', WITCH: '🧹', SURFER: '🏄', TREE: '🌳', LOLLIPOP: '🍭', 'PALM TREE': '🌴', SHARK: '🦈', TURTLE: '🐢', MERMAID: '🧜', FLAMINGO: '🦩', GENTLEMAN: '🎩', KNIGHT: '⚔️', CHEF: '👨‍🍳', BREAKFAST: '🍳', VOLCANO: '🌋', BICYCLE: '🚲', 'HOT DOG': '🌭', PLANET: '🪐', JELLYFISH: '🐙', 'BAD IDEA': '💥', SUN: '☀️', MOON: '🌙', 'NO ANIMALS': '🙈' };

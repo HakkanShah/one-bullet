@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Outprompt</title>
-<meta name="claude:search" content="Outprompt is a 3D comedy puzzle game where the player poses toy props such as a cat, traffic cone, toilet and donut to fool an AI camera. Requests like show me a wizard are solved by lining things up in one flat photo. Bright toy-box look, five AI opponents, a collectible photo album and a free play mode.">
+<meta name="claude:search" content="Outprompt is a 3D comedy puzzle game where the player poses toy props such as a cat, traffic cone, toilet and donut to fool an AI camera. Requests like show me a wizard are solved by dragging the right props into the circles. Bright toy-box look, five AI opponents, a collectible photo album and a free play mode.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -16,27 +16,18 @@
 <div id="hud" hidden>
   <div id="top">
     <button id="face" aria-label="Ask the AI to repeat itself"></button>
-    <div id="bub"><b id="ask"></b><span id="talk"></span></div>
-    <button id="pause" class="rnd" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M7 5v14M17 5v14"/></svg></button>
+    <div id="bub"><div><small id="talk">Show me</small><b id="ask"></b></div><span id="icon" aria-hidden="true"></span></div>
+    <button id="pause" class="rnd" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 6v12M16 6v12"/></svg></button>
   </div>
-  <div id="meters"><div id="pat" aria-label="AI patience"><i></i></div><span id="pips"></span><b id="score">0</b></div>
-  <div id="guess"></div>
+  <div id="meters"><span id="lives" aria-label="Lives"></span><span id="pips"></span></div>
   <div id="pops"></div>
-  <div id="dock">
-    <div id="shelf"></div>
-    <div id="acts">
-      <button id="hint" class="act"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8.5 15C6 13 5.5 11 5.5 9a6.5 6.5 0 0 1 13 0c0 2-.5 4-3 6z"/></svg>Hint</button>
-      <button id="clear" class="act"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Clear</button>
-      <button id="snap" aria-label="Take the photo"><i></i></button>
-      <button id="deal" class="act"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg>Swap</button>
-      <button id="book" class="act"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4"/></svg><span id="bookn">Album</span></button>
-    </div>
-  </div>
+  <div id="dock"><p id="coach" role="status"></p><div id="shelf"></div></div>
 </div>
+<svg id="hand" viewBox="0 0 48 56" hidden aria-hidden="true"><path d="M17 31V8a4.5 4.5 0 0 1 9 0v16l12 3.5c4 1.2 5 4 4.300 8L40 46c-1 5-4 8-9 8h-7c-4 0-7-2-9-5L5 35c-2-4 3-7 6-4z" fill="#fff" stroke="#241a2e" stroke-width="3" stroke-linejoin="round"/></svg>
 
 <div id="menu" class="sheet" hidden>
-  <div id="logo"><h1>Outprompt</h1><p>You're the AI now.</p></div>
-  <div id="mb"><button id="play" class="big">Play</button><div><button id="free">Free play</button><button id="book2">Album</button></div><p id="best"></p></div>
+  <div id="logo"><h1>Outprompt</h1><p>Robots rule the world. Trick them!</p></div>
+  <div id="mb"><div id="map"></div><button id="play" class="big">Play</button><div id="more"><button id="free">Free play</button><button id="book">Album</button></div></div>
 </div>
 <div id="load"><h1>Outprompt</h1><p id="lt">Building props</p><div><i id="lb"></i></div></div>
 <div id="modal" class="sheet" hidden></div>
