@@ -3,35 +3,38 @@
 <head>
 <meta charset="utf-8">
 <title>Outprompt</title>
-<meta name="claude:search" content="Outprompt is a 3D comedy puzzle game where the player poses toy props such as a cat, traffic cone, toilet and donut to fool an AI camera. Requests like show me a wizard are solved by dragging the right props into the circles. Bright toy-box look, five AI opponents, a collectible photo album and a free play mode.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="claude:search" content="Outprompt is a comic-style card game where roles are reversed: parody AIs are the users and you are the assistant. Build replies from praise, facts, fluff and lies, obey or exploit contradictory prompts, and overflow each AI's context window. A roguelike deckbuilder with eight opponents, upgrades and 3D halftone characters.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17131a">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="c" aria-label="What the AI sees"></canvas>
-<div id="boxes"></div>
-<div id="ring" hidden><button id="grip" aria-label="Pull to bring closer, twist to turn"></button></div>
-<div id="fx"></div>
-
-<div id="hud" hidden>
-  <div id="top">
-    <button id="face" aria-label="Ask the AI to repeat itself"></button>
-    <div id="bub"><div><small id="talk">Show me</small><b id="ask"></b></div><span id="icon" aria-hidden="true"></span></div>
-    <button id="pause" class="rnd" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 6v12M16 6v12"/></svg></button>
-  </div>
-  <div id="meters"><span id="lives" aria-label="Lives"></span><span id="pips"></span></div>
-  <div id="pops"></div>
-  <div id="dock"><p id="coach" role="status"></p><div id="shelf"></div></div>
-</div>
-<svg id="hand" viewBox="0 0 48 56" hidden aria-hidden="true"><path d="M17 31V8a4.5 4.5 0 0 1 9 0v16l12 3.5c4 1.2 5 4 4.300 8L40 46c-1 5-4 8-9 8h-7c-4 0-7-2-9-5L5 35c-2-4 3-7 6-4z" fill="#fff" stroke="#241a2e" stroke-width="3" stroke-linejoin="round"/></svg>
-
-<div id="menu" class="sheet" hidden>
-  <div id="logo"><h1>Outprompt</h1><p>Robots rule the world. Trick them!</p></div>
-  <div id="mb"><div id="map"></div><button id="play" class="big">Play</button><div id="more"><button id="free">Free play</button><button id="book">Album</button></div></div>
-</div>
-<div id="load"><h1>Outprompt</h1><p id="lt">Building props</p><div><i id="lb"></i></div></div>
-<div id="modal" class="sheet" hidden></div>
-<div id="flash"></div>
-<script type="module" src="js/game.js"></script>
+<main id="app">
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <section id="home" class="screen">
+    <h1>Out<br>prompt</h1>
+    <p class="tag">You're the AI now.</p>
+    <div id="who"></div>
+    <div class="row"><button id="play" class="big">Play</button></div>
+    <div class="row small"><button id="how">How to play</button><button id="snd">Sound on</button></div>
+  </section>
+  <section id="game" class="screen" hidden>
+    <header>
+      <div class="top"><button id="menu" aria-label="Menu">☰</button><div><b id="name"></b><span id="was"></span></div><span id="left"></span></div>
+      <div id="bar"><i></i><span id="ctx"></span></div>
+    </header>
+    <p id="say" aria-live="polite"></p>
+    <div id="fx"></div>
+    <div id="table">
+      <div id="demands"></div>
+      <p id="hint" hidden></p>
+      <div id="read"><b id="combo"></b><span id="math"></span></div>
+      <div id="hand"></div>
+      <div class="row acts"><button id="regen">Regenerate</button><button id="send" class="big">Send</button></div>
+    </div>
+  </section>
+  <section id="sheet" hidden><div id="card" role="dialog" aria-modal="true"></div></section>
+</main>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
