@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>One Bullet</title>
-<meta name="claude:search" content="One Bullet is a cinematic 3D slow-motion action game where you are the bullet. Fire, hold to slow time, drag to steer, and hit the one in red. Sixty shots across ten worlds: city rooftops, a factory, snow trains, a gala, a cargo port, a canyon, a museum, the deep sea, a clock tower and the sky. One finger, works offline.">
+<meta name="claude:search" content="One Bullet is a cinematic 3D slow-motion action game where you are the bullet. Fire, hold to slow time, drag to steer, and hit the one in red. Seventy-eight shots across thirteen worlds: city rooftops, a factory, snow trains, a gala, a cargo port, a canyon, a museum, the deep sea, a clock tower and the sky. One finger, works offline.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08070b">
 <link rel="icon" href="assets/icon.webp">
@@ -33,6 +33,7 @@
 <h3>Control</h3><label class="slide"><span>Steering</span><input type="range" name="sens" min="0.5" max="1.6" step=".05"></label><label class="tog"><span>Vibration</span><input type="checkbox" name="vib"><i></i></label>
 <h3>Picture</h3><fieldset aria-label="Picture quality"><label><input type="radio" name="gfx" value="auto"><span>Auto</span></label><label><input type="radio" name="gfx" value="low"><span>Low</span></label><label><input type="radio" name="gfx" value="medium"><span>Medium</span></label><label><input type="radio" name="gfx" value="high"><span>High</span></label></fieldset><label class="tog"><span>Battery saver</span><input type="checkbox" name="eco"><i></i></label>
 <h3>Progress</h3><button type="button" id="again1">Show me how to play</button><button type="button" id="wipe">Erase progress</button></form></div>
+<div id="ask" role="alertdialog" aria-modal="true" aria-labelledby="askT" hidden><div><h2 id="askT"></h2><div><button id="yes"></button><button id="stay">Keep playing</button></div></div></div>
 <div id="cover" class="first"><div id="pic"></div><div id="swirl"></div><div id="muzzle"></div><div id="rush"><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="hero"><img src="assets/hero.webp" alt="" width="720" height="158"></div><div id="name" class="cutname"><span>One<br>bullet</span><span aria-hidden="true">One<br>bullet</span><em></em><div id="bits"></div></div><div id="lane"><div id="slug"><img src="assets/hero.webp" alt="" width="720" height="158"></div></div><div id="wait"><h2 id="where">One bullet</h2><p id="tip"></p><div id="track"><i id="load"></i></div></div></div>
 <script src="js/boot.js"></script>
 </body>

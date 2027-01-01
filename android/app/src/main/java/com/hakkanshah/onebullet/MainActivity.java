@@ -66,6 +66,7 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true); // progress is saved here
         s.setMediaPlaybackRequiresUserGesture(false);
+        web.addJavascriptInterface(new Phone(), "Phone");
         s.setTextZoom(100);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
@@ -121,8 +122,10 @@ public class MainActivity extends Activity {
         } else getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
     }
 
-    /** Back closes an open page or restarts the shot. With nothing to go back from, it leaves the game. */
+    /** Back closes an open page, or the game asks before leaving. Only its Quit button leaves. */
     private void back() { if (web == null) { finish(); return; } web.evaluateJavascript("!!(window.onebullet&&onebullet.back())", used -> { if (!"true".equals(used)) moveTaskToBack(true); }); }
+
+    private final class Phone { @android.webkit.JavascriptInterface public void quit() { runOnUiThread(() -> finishAndRemoveTask()); } }
 
     @SuppressWarnings("deprecation") @Override public void onBackPressed() { back(); }
     @Override public void onWindowFocusChanged(boolean has) { super.onWindowFocusChanged(has); if (has) fullScreen(); }

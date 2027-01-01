@@ -3,12 +3,12 @@ const mix = (a, b, k) => a + (b - a) * k;
 
 // How hard shot n is. The first shots teach; after that every step takes something away from the player.
 export function rules(n) {
-  const d = n / 59, e = Math.pow(d, .75), s = n % 6; // the first shot of a world is a small rest
+  const d = Math.min(1, (n < 60 ? n : [10, 26, 42][(n - 60) / 6 | 0] + n % 6 * 2.4) / 59), e = Math.pow(d, .75), s = n % 6; // the first shot of a world is a small rest
   return {
     k: Math.min(1, .08 + e * .9 + (s - 2) * .025), speed: 22 + 14 * e + s * .35,
     slow: mix(3.2, 1.7, e), refill: mix(.2, .05, e), bonus: mix(.6, .32, e), // seconds of slow time, how fast it returns, what a close call gives
     snap: mix(7, 2.6, Math.min(1, d * 1.6)), dot: mix(.965, .985, d), help: mix(16, 6, Math.min(1, d * 1.6)), pull: mix(2.2, .7, d), // how much the bullet helps with aim
-    extra: n < 8 ? 0 : n < 30 ? 1 : 2, pace: mix(1.1, 3.1, e),
+    extra: n < 8 ? 0 : n < 30 || n > 59 && n < 72 ? 1 : 2, pace: mix(1.1, 3.1, e),
     act: n < 2 ? 'still' : n < 9 ? 'pace' : n % 2 ? 'dash' : 'pace',
     guard: n >= 13 && n % 2 === 1 || n >= 45,
   };

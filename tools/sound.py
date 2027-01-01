@@ -90,11 +90,12 @@ go = np.zeros((int(1.5 * SR), 1)); put(go, unit(phone(one('go'), .45)), 0, 1); p
 save('star', finish(band(pitch(one('star'), .5), 200, 7000), -15, .3), 64); save('win', finish(phone(one('win'), .4), -9, .5), 96); save('fail', finish(phone(one('fail'), .45), -12, .3), 64)
 save('alarm', finish(pitch(one('alarm'), .5)[:int(1.2 * SR)], -13), 64); save('mine', finish(phone(one('boomine'), .5), -7, .3), 80); save('train', finish(load('train'), -11, .8), 80)
 m = np.zeros((int(3.6 * SR), 1)); r = load('n-draw'); put(m, unit(r)[:peak(r)], .62 - peak(r) / SR, .5); put(m, shot, .62, .9); put(m, unit(load('n-slice')), 1.5 - .35, .5); put(m, unit(small(one('n-slam'), .5)), 1.56, .9); put(m, glassy, 1.58, .18); save('intro', clean(m, -6, 1), 128)
-for k in ('city', 'factory', 'snow', 'gala', 'rain', 'desert', 'deep', 'clock'):
+save('bolt', clean(small(one('bolt'), .3), -12, .2), 96)
+for k in ('city', 'factory', 'snow', 'gala', 'rain', 'desert', 'deep', 'clock', 'road', 'orbit', 'temple'):
     a = load('a-' + k); a = unit(band(phone(a, .5), 60, 12000) if k in ('desert', 'deep', 'factory') else band(a, 90, 12000)); loop('a-' + k, (a * .06 / np.sqrt((a ** 2).mean())).clip(-.95, .95), 64)
 for k in ('wind', 'humdrone'): a = band(load(k), 120, 12000); loop(k, (a * .12 / np.sqrt((a ** 2).mean())).clip(-.95, .95), 64)
 for k in ['menu'] + list(range(10)):
     a = load(f'm-{k}', 2); L = band(a, 25, 180); H = a - L; e = lambda x: (x ** 2).mean(); H *= np.clip(np.sqrt(e(L) / e(H) * .8), .7, 2.2); a = L * .8 + H; a = a * .2 / np.sqrt(e(a)); a = np.tanh(a * 1.1) / 1.1; loop(f'm-{k}', a.clip(-.97, .97), 112)
-for k in ('headshot', 'bullseye', 'down', 'both', 'left', 'wrong', 'new', 'double'):  # a little lower than recorded, close to the ear, with a short room
+for k in ('headshot', 'bullseye', 'down', 'both', 'left', 'wrong', 'new', 'double', 'fire', 'beast', 'flawless', 'stage'):  # a little lower than recorded, close to the ear, with a short room
     a = unit(pitch(one('v-' + k), .9)); a = band(a, 95, 11000) + band(a, 2200, 7000) * .35; m = np.concatenate([a, np.zeros((int(.45 * SR), 1))]); dry = a; [put(m, band(dry, 300, 4500), t, v) for t, v in ((.031, .1), (.067, .08), (.113, .06), (.19, .04))]; save('v-' + k, finish(m, -9, .2, 1.15), 96)
 open(ROOT + '/js/loops.js', 'w').write('// Written by tools/sound.py: the length of each loop in seconds.\nexport const LOOPS = ' + str(LOOPS).replace("'", '"') + ';\n')
