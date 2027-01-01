@@ -1,14 +1,38 @@
 # One Bullet
 
-You are the bullet. Tap to fire, hold to slow time, drag to steer, hit the red target. First playable test with five levels.
+You are the bullet. Fire, hold to slow time, drag to steer, and hit the one in red.
+Sixty shots in ten worlds, each world with its own danger. One finger, plain English, no accounts, no ads, no server.
 
-Plain HTML, CSS and JavaScript with three.js included. Works offline, no build step.
+## Run it
 
-- `js/levels.js`: the five levels
-- `js/world.js`: building blocks (glass, people, fans, shattering)
-- `js/main.js`: flight, cameras, screens
-- `js/sound.js`: synthesised sound
+Any static web server works, for example `python3 -m http.server 8125`, then open http://localhost:8125/. There is no build step.
 
-Run: `python3 -m http.server 8125`, then open http://localhost:8125
+## How it is put together
 
-Tests: `node tests/fly.cjs <folder> 390x844 0 1` flies a level with an autopilot and saves pictures. `node tests/hand.cjs <folder> 390x844 p` plays with a real pointer.
+| File | Job |
+| --- | --- |
+| `js/main.js` | Flight, camera, slow time, aim line, hits, screens |
+| `js/levels.js`, `js/seeds.js` | The sixty shots, in order |
+| `js/worlds.js` | The ten places and their hazards |
+| `js/world.js` | Engine parts: shapes, collision by distance, breaking things |
+| `js/people.js` | The ten people and how they move |
+| `js/fx.js` | The bullet, weather, sky, aim line, smoke |
+| `js/post.js` | The film look: glow, speed blur, shockwaves, focus |
+| `js/tex.js`, `js/assets.js` | Surfaces and lighting |
+| `js/sound.js` | Every sound and all the music, made in code |
+
+Speed: only things near the bullet move or collide, still objects are merged, each world loads its own pictures and frees the last one's, and picture quality drops a step if frames run long.
+
+## Checks
+
+With the server running on port 8125 and Playwright installed:
+
+- `node tests/prove.cjs 0 60` plays every shot with an autopilot, to prove each can be made
+- `node tests/hand.cjs <folder>` plays with a real pointer and checks every screen and size
+- `node tests/shots.cjs <folder> 390 844 0:intro 20:1 45:boom` takes pictures
+
+## Credits
+
+- People: [MakeHuman](http://www.makehumancommunity.org/) base mesh, skins, hair and clothes, CC0. Built by `tools/people.py` and `tools/people-lod.mjs`.
+- Surfaces and lighting: [Poly Haven](https://polyhaven.com/), CC0. Packed by `tools/photos.py`.
+- [three.js](https://threejs.org/), MIT. Barlow typeface, SIL Open Font License.
