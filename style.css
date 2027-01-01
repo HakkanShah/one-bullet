@@ -167,7 +167,7 @@ button:active{transform:scale(.94);filter:brightness(1.35)}
 #stat{display:flex;gap:26px;font:italic 800 28px/1 Barlow,Arial,sans-serif}#stat span{display:flex;align-items:center;gap:8px}#stat .ic{width:24px;height:24px;opacity:.6}
 #marks{grid-template-columns:repeat(3,1fr);gap:10px}#marks li{flex-direction:column;gap:8px;font-size:18px;padding:14px 4px 11px;background:#ffffff12;clip-path:var(--plate);opacity:.55}#marks i{width:24px;height:42px;border-radius:12px 12px 2px 2px/20px 20px 2px 2px}#marks .on{background:#f0182a30}#marks .on i{background:linear-gradient(100deg,#7a3a1c,#e8a06a 40%,#ffe0bc 52%,#b0602e 78%,#6a3014);border-color:#ffd0a0}
 #skip{width:auto;padding:0 22px;text-decoration:none;display:none;grid-auto-flow:column;gap:10px}.help #skip{display:grid}
-.two{display:flex;gap:12px}.two i{width:22px;height:44px;background:var(--red);clip-path:path("M11 0a6 6 0 0 1 0 12a6 6 0 0 1 0-12M4 14h14a4 4 0 0 1 4 4v12h-4v14h-6v-12h-2v12h-6v-14h-4v-12a4 4 0 0 1 4-4z")}
+.two{display:flex;gap:12px}.two i{width:34px;height:34px;background:linear-gradient(var(--red) 0 0) 0 0/11px 4px,linear-gradient(var(--red) 0 0) 0 0/4px 11px,linear-gradient(var(--red) 0 0) 100% 0/11px 4px,linear-gradient(var(--red) 0 0) 100% 0/4px 11px,linear-gradient(var(--red) 0 0) 0 100%/11px 4px,linear-gradient(var(--red) 0 0) 0 100%/4px 11px,linear-gradient(var(--red) 0 0) 100% 100%/11px 4px,linear-gradient(var(--red) 0 0) 100% 100%/4px 11px,radial-gradient(circle,var(--red) 4px,transparent 5px);background-repeat:no-repeat}
 section button{background:#0c0b10d8}section h3 small{display:flex;align-items:center;gap:4px;font:italic 800 26px/1 Barlow,Arial,sans-serif}section h3 small .ic{width:22px;height:22px}section button i{width:8px;height:13px}
 section button.now{background:#fff}#racks button{background:var(--steel)}#racks .now{outline:0;background:linear-gradient(165deg,#ff4a50,#c20f20)}#racks i{width:30px;height:72px;border-radius:15px 15px 2px 2px/40px 40px 2px 2px;box-shadow:0 8px 14px #0008}
 /* hit calls are cut in two, like the name */
@@ -175,3 +175,10 @@ section button.now{background:#fff}#racks button{background:var(--steel)}#racks 
 @keyframes cutA{to{transform:translate(-5px,-5px)}}@keyframes cutB{to{transform:translate(7px,6px)}}
 .first #tip:empty{display:none}
 @media (min-aspect-ratio:1/1){#play{min-height:80px}#play b,#play small{font-size:46px}#home nav button{min-height:66px}#rank{right:auto;left:calc(var(--in) + 4px);top:auto;bottom:var(--bot)}#end button{min-height:60px}#marks li{flex-direction:row;padding:8px;justify-content:center}#marks i{width:13px;height:22px}}
+
+/* what the chosen bullet can break */
+#can{list-style:none;margin:0 auto 10px;padding:0 var(--in);display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:760px;width:100%}#can li{display:grid;justify-items:center;align-content:start;gap:4px;font-size:14px;line-height:1.1;text-align:center;color:#fff;opacity:.28}#can li.on{opacity:1}#can .ic{width:26px;height:26px}#can .on .ic{color:#ff4a50}
+#racks .far i{filter:grayscale(.6) brightness(.55)}#racks small{display:flex;align-items:center;gap:2px}#racks small .ic{width:15px;height:15px}
+body.wrong::after,body.alarm::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 42%,#d0001877 130%)}body.alarm::after{animation:siren .2s infinite alternate}@keyframes siren{from{opacity:.25}}
+@media (min-aspect-ratio:1/1){#can{grid-template-columns:repeat(8,1fr)}}
+#racks i{height:54px}#racks button{padding:10px 6px 9px}

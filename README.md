@@ -21,6 +21,8 @@ Any static web server works, for example `python3 -m http.server 8125`, then ope
 | `js/fx.js` | The bullet, weather, sky, aim line, smoke |
 | `js/post.js` | The film look: glow, speed blur, shockwaves, focus |
 | `js/tex.js`, `js/assets.js` | Surfaces and lighting |
+| `js/impact.js` | What each bullet can break, and the chips, holes, dust and sparks of a hit |
+| `js/gun.js` | The chamber and the rifled barrel |
 | `js/sound.js` | Mixes the recorded sounds and music live: slow motion, ducking, wind, air of each world |
 
 Speed: only things near the bullet move or collide, still objects are merged, each world loads its own pictures and frees the last one's, and picture quality drops a step if frames run long.

@@ -8,7 +8,7 @@ const safe = f => (...a) => { if (dead) return; try { return f(...a); } catch (e
 const get = k => asked[k] ??= fetch(`assets/s-${k}.mp3`).then(r => { if (!r.ok) throw new Error(k); return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => { if (!LOOPS[k]) { const d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .008) i++; b.skip = i < d.length ? i / b.sampleRate : 0; } return bank[k] = b; }).catch(() => { delete asked[k]; }); // skip: silence some phones add in front when they unpack a file
 const to = (p, v, tc = .05) => { if (Math.abs((p.want ?? 1e9) - v) < Math.abs(v) * .015 + 1e-4) return; p.want = v; p.cancelScheduledValues(ac.currentTime); p.setTargetAtTime(v, ac.currentTime, tc); };
 const gain = (v, dst) => { const g = ac.createGain(); g.gain.value = v; g.connect(dst); return g; };
-const FILES = 'tick go pick open close shot load slow whip whip2 whip3 glassBig glass glass2 cloth pop wood ping ping2 crack crack2 fail back beat rise hit win star alarm mine gasp train v-headshot v-bullseye v-down v-both v-left v-wrong v-new v-double'.split(' ');
+const FILES = 'tick go pick open close shot load slow whip whip2 whip3 glassBig glass glass2 cloth pop wood ping ping2 crack crack2 fail back beat rise hit win star alarm mine train launch case clank thick snow person v-headshot v-bullseye v-down v-both v-left v-wrong v-new v-double'.split(' ');
 const AMB = ['city', 'factory', 'snow', 'gala', 'rain', 'desert', 'factory', 'deep', 'clock', 'snow'], LOUD = [1, .8, .9, 1, 1, 1, .4, 1, 1, .9];
 
 function loop(k, dst, v) { const s = ac.createBufferSource(), g = gain(0, dst); s.buffer = bank[k]; s.loop = true; s.loopStart = LEAD; s.loopEnd = LEAD + LOOPS[k]; s.connect(g); s.start(0, LEAD); g.gain.setTargetAtTime(v, ac.currentTime, .25); return { k, s, g, stop(t = .25) { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, t); s.stop(ac.currentTime + t * 6); s.onended = () => g.disconnect(); } }; }
@@ -22,7 +22,7 @@ const dip = (v, len) => { const t = ac.currentTime, g = duck.gain; g.cancelSched
 export const wake = safe(quiet => {
   if (!ac) {
     const A = window.AudioContext || window.webkitAudioContext; if (!A) { dead = true; return; } ac = window.boot?.ac || new A({ latencyHint: 'interactive' }); snd.busy = true;
-    const c = ac.createDynamicsCompressor(); c.threshold.value = -10; c.ratio.value = 6; c.attack.value = .002; c.release.value = .16; out = ac.createGain(); out.connect(c).connect(ac.destination);
+    const c = ac.createDynamicsCompressor(); c.threshold.value = -7; c.ratio.value = 4; c.attack.value = .012; c.release.value = .2; /* slow enough to let the crack of a shot through */ out = ac.createGain(); out.connect(c).connect(ac.destination);
     lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 19000; lp.connect(out); fxA = gain(1, lp); fxB = gain(1, out); voc = gain(1, out); musG = gain(0, out); duck = gain(1, musG); musF = ac.createBiquadFilter(); musF.type = 'lowpass'; musF.frequency.value = 19000; musF.connect(duck);
     windG = gain(0, fxA); windF = ac.createBiquadFilter(); windF.type = 'lowpass'; windF.frequency.value = 900; windF.connect(windG); ambG = gain(.8, fxA); buzzG = gain(0, fxA); levels(); song(want); if (next !== null) around(next);
     (async () => { for (const k of FILES) await get(k); await get('wind'); await get('humdrone'); safe(() => { if (!ac) return; if (bank.wind) snd.wind = loop('wind', windF, 1); if (bank.humdrone) loop('humdrone', buzzG, 1); })(); snd.busy = false; snd.ok = !dead && !!bank.shot; })();
@@ -42,10 +42,10 @@ export const air = safe((state, slow, near, heat = 0, water = false, buzz = 0) =
 });
 const last = {}, any = (...L) => { let k; do k = L[R() * L.length | 0]; while (L.length > 1 && k === last[L[0]]); return last[L[0]] = k; }, UI = { clean: true, flat: true };
 const S = {
-  shot: () => { play('shot', 1, 1, UI); play('load', .3, 1, { ...UI, at: .5 }); dip(.25, .25); }, glass: big => play(big ? 'glassBig' : any('glass', 'glass2'), big ? 1 : .7, 1, { clean: true }), soft: k => play(k, .9), wood: () => play('wood', 1),
+  shot: () => { play('shot', 1, 1, UI); play('launch', .5, 1, { ...UI, at: .06 }); play('case', .5, 1, { ...UI, at: .5 }); dip(.25, .25); }, glass: big => play(big ? 'glassBig' : any('glass', 'glass2'), big ? 1 : .7, 1, { clean: true }), soft: k => play(k, .9), wood: () => play('wood', 1),
   pass: (n, pan = 0) => play(any('whip', 'whip2', 'whip3'), .9, 1 + Math.min(n, 6) * .05, { pan }), ping: () => play(any('ping', 'ping2'), .85, 1, { clean: true }), slow: () => play('slow', .6, 1, UI), beat: () => play('beat', 1, 1, UI), rewind: () => play('back', .7, 1, UI),
-  swoosh: () => play('whip3', .7, .6), rise: at => play('rise', .8, 1, { ...UI, at }), impact: left => { play('hit', 1.1, 1, { ...UI, at: left - lat }); dip(.1, .9); }, lead: () => lat,
-  crash: why => { play(any('crack', 'crack2'), 1, 1, UI); dip(.2, .5); if (why === 'laser') play('alarm', .7, 1, UI); else if (why === 'mine') play('mine', 1, 1, UI); else if (why === 'person') play('gasp', .8, 1, { ...UI, at: .05 }); play('fail', .7, 1, { ...UI, at: .12 }); }, train: pan => play('train', .8, 1, { pan }), gasp: () => play('gasp', .35),
+  swoosh: () => play('whip3', .6, .6), rise: at => play('rise', .8, 1, { ...UI, at }), impact: left => { play('hit', 1.1, 1, { ...UI, at: left - lat }); dip(.1, .9); }, lead: () => lat,
+  crash: (why, mat) => { const k = why === 'person' ? 'person' : mat === 'metal' ? 'clank' : mat === 'wood' ? 'wood' : mat === 'snow' ? 'snow' : mat === 'glass' ? 'thick' : any('crack', 'crack2'); play(k, 1, 1, UI); dip(.2, .5); if (why === 'laser') play('alarm', .7, 1, UI); else if (why === 'mine') play('mine', 1, 1, UI); if (why !== 'wall') play('fail', .35, 1, { ...UI, at: .3 }); }, train: pan => play('train', .8, 1, { pan }),
   lock: () => play('load', .55, 1.5, UI),
   tick: () => play('tick', .8, 1, UI), load: () => play('load', .7, 1, UI), pick: () => play('pick', .8, 1, UI), open: () => play('open', .9, 1, UI), close: () => play('close', .9, 1, UI), go: () => play('go', .9, 1, UI), win: () => play('win', .8, 1, UI), star: n => play('star', .8, [1, 1.122, 1.335][n] || 1, UI),
   say: (k, at = 0) => { play('v-' + k, 1, 1, { say: true, flat: true, at }); dip(.35, at + 1); },
