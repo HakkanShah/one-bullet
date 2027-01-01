@@ -2,7 +2,7 @@
 import { THREE, V } from './world.js';
 import { puff } from './fx.js';
 const R = (a, b) => a + Math.random() * (b - a), set = (...a) => Object.fromEntries(a.map(k => [k, true]));
-export const POWERS = [['glass', 'Glass'], ['thick', 'Thick glass'], ['wood', 'Wood'], ['crate', 'Crates'], ['laser', 'Lasers'], ['wall', 'One wall'], ['bounce', 'Bounce'], ['slow', 'More slow time']];
+export const POWERS = [['glass', 'Glass'], ['thick', 'Thick glass'], ['wood', 'Wood'], ['crate', 'Crates'], ['laser', 'Lasers'], ['wall', 'One wall'], ['bounce', 'Bounce'], ['slow', 'Slow time']];
 export const CAN = [set('glass'), set('glass', 'thick', 'wood'), set('glass', 'slow'), set('glass', 'thick', 'wood', 'bounce'), set('glass', 'thick', 'wood', 'crate'), set('glass', 'thick', 'wood', 'laser', 'wall')]; // in the order of SKINS
 export const NEEDS = { wood: 'Needs Steel', thick: 'Needs Steel', crate: 'Needs Ember' };
 

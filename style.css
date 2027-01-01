@@ -182,3 +182,13 @@ section button.now{background:#fff}#racks button{background:var(--steel)}#racks 
 body.wrong::after,body.alarm::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 42%,#d0001877 130%)}body.alarm::after{animation:siren .2s infinite alternate}@keyframes siren{from{opacity:.25}}
 @media (min-aspect-ratio:1/1){#can{grid-template-columns:repeat(8,1fr)}}
 #racks i{height:54px}#racks button{padding:10px 6px 9px}
+/* fits any phone: nothing may push a screen wider than the phone */
+#end{grid-template-columns:minmax(0,1fr)}#marks{grid-template-columns:repeat(3,minmax(0,1fr))}#end>div>*{min-width:0}#end #endH,#end #again{width:clamp(54px,17vw,76px)}
+#end #next{padding:0 12px;gap:10px;font-size:min(32px,8.2vw);line-height:.96}#end #next span{white-space:normal;overflow:visible;text-align:left}#next .ic{flex:none;width:28px;height:28px}
+#stat{flex-wrap:wrap;gap:8px 26px}#word{padding:0 12px;font-size:min(54px,14.5vw)}#title h1{overflow-wrap:break-word}#racks,#can{grid-template-columns:repeat(3,minmax(0,1fr))}#can{grid-template-columns:repeat(4,minmax(0,1fr))}
+.page.low{max-height:100%}#racks{min-height:0}
+@media (max-height:620px) and (max-aspect-ratio:1/1){#racks i{height:40px;width:24px;margin-bottom:3px}#racks button{padding:7px 4px}#can{gap:3px;margin-bottom:7px}#can .ic{width:22px;height:22px}}
+@media (min-aspect-ratio:1/1){.page.low{left:auto;width:56%;top:0;padding-top:0;justify-content:center;background:linear-gradient(90deg,transparent,#08070be8 14%)}#end{padding-top:50px;gap:12px}#end #endH,#end #again{width:70px}#end #next{font-size:28px}#end #next span{white-space:nowrap}}
+@media (min-aspect-ratio:1/1) and (max-height:480px){#racks{overflow-y:auto;gap:6px}#racks i{height:32px;width:19px;margin-bottom:2px}#racks button{padding:6px 4px;gap:1px}#racks b{font-size:18px}#racks small{font-size:14px}#can{gap:3px;margin-bottom:7px}#can .ic{width:20px;height:20px}#can li{font-size:13px;gap:2px}#end h2{font-size:38px}}
+#title h1{font-size:min(15.5vw,9.4vh)}#title p{margin-top:22px}@media (max-height:700px) and (max-aspect-ratio:1/1){#dock{gap:12px}}
+@media (min-aspect-ratio:1/1){#title{right:50%}#title h1{font-size:min(8vw,17vh)}#dock{left:54%}}

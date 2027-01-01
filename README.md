@@ -49,3 +49,5 @@ With the server running on port 8125 and Playwright installed:
 Build it on your own machine: `cd android && ANDROID_HOME=<sdk> ./gradlew :app:assembleRelease`. The app lands in `android/app/build/outputs/apk/release/`.
 
 Builds are signed with the test key in `android/app/test.keystore`. That is fine for trying the game on a phone. For the Play Store, make your own key, put its details in `android/key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) and keep both out of the repo. `tests/icon.html` draws the app icon from the game's bullet.
+
+Tests: `tests/prove.cjs` (every shot can be made), `tests/cheat.cjs` (flying along the edges does not win), `tests/power.cjs` (what each bullet breaks), `tests/fit.cjs` (every screen on eight phone sizes), `tests/hand.cjs` (real touches). Serve the folder on port 8125 first.
