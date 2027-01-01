@@ -23,6 +23,7 @@
 <div id="levels" class="page" hidden><header><h2>Levels</h2><span id="count"></span><button class="shut-x">Close</button></header><div id="worlds"></div></div>
 <div id="bullets" class="page low" hidden><header><h2>Bullets</h2><button class="shut-x">Close</button></header><div id="racks"></div></div>
 <div id="cover"><i></i></div>
+<script>addEventListener('error', e => { if (!window.onebullet) document.getElementById('cover').innerHTML = '<p>This phone could not start the 3D picture. Update Chrome and Android System WebView in the Play Store, then open the game again.</p>'; });</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

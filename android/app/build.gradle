@@ -1,0 +1,42 @@
+plugins { id 'com.android.application' }
+
+// The Play Store key is never kept in the repo. Without android/key.properties, builds use the test key.
+def keyFile = rootProject.file('key.properties')
+def key = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+
+// The game itself is the web files one folder up. They are copied in at build time, so there is only one copy to edit.
+abstract class CopyGame extends DefaultTask {
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE) abstract ConfigurableFileCollection getSource()
+    @OutputDirectory abstract DirectoryProperty getOut()
+    @javax.inject.Inject abstract FileSystemOperations getFs()
+    @TaskAction void run() { fs.sync { from(source); into(out.dir('game')) } }
+}
+def game = tasks.register('copyGame', CopyGame) {
+    source.from(fileTree(rootProject.file('..')) {
+        include 'index.html', 'style.css', 'js/**', 'vendor/**', 'assets/**'
+        exclude 'assets/env-city.webp', 'assets/env-esplanade.webp', 'assets/env-venice.webp'
+    })
+}
+
+android {
+    namespace 'com.hakkanshah.onebullet'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.hakkanshah.onebullet'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        test { storeFile file('test.keystore'); storePassword 'android'; keyAlias 'test'; keyPassword 'android' }
+        if (keyFile.exists()) play { storeFile rootProject.file(key.storeFile); storePassword key.storePassword; keyAlias key.keyAlias; keyPassword key.keyPassword }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.test }
+        release { signingConfig keyFile.exists() ? signingConfigs.play : signingConfigs.test; minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt') }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+androidComponents { onVariants(selector().all()) { it.sources.assets.addGeneratedSourceDirectory(game) { t -> t.out } } }

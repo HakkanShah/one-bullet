@@ -1,6 +1,6 @@
 @font-face{font-family:Barlow;src:url(vendor/barlow-600.woff2) format("woff2");font-weight:600}
 @font-face{font-family:Barlow;src:url(vendor/barlow-800i.woff2) format("woff2");font-weight:800;font-style:italic}
-:root{--red:#f0182a;--in:max(20px,env(safe-area-inset-left));--top:max(16px,env(safe-area-inset-top));--bot:max(22px,env(safe-area-inset-bottom))}
+:root{--red:#f0182a;--in:max(20px,env(safe-area-inset-left),var(--cut-x,0px));--top:max(16px,env(safe-area-inset-top),var(--cut-t,0px));--bot:max(22px,env(safe-area-inset-bottom),var(--cut-b,0px))}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#08070b;color:#fff;color-scheme:dark;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
 body{font:600 19px/1.25 Barlow,"Arial Narrow",Arial,sans-serif}

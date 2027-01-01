@@ -36,3 +36,11 @@ With the server running on port 8125 and Playwright installed:
 - People: [MakeHuman](http://www.makehumancommunity.org/) base mesh, skins, hair and clothes, CC0. Built by `tools/people.py` and `tools/people-lod.mjs`.
 - Surfaces and lighting: [Poly Haven](https://polyhaven.com/), CC0. Packed by `tools/photos.py`.
 - [three.js](https://threejs.org/), MIT. Barlow typeface, SIL Open Font License.
+
+## Android app
+
+`android/` is a small app that shows the game full screen. It copies the game files from this folder when it is built, works with no internet and asks for no internet permission.
+
+Build it on your own machine: `cd android && ANDROID_HOME=<sdk> ./gradlew :app:assembleRelease`. The app lands in `android/app/build/outputs/apk/release/`.
+
+Builds are signed with the test key in `android/app/test.keystore`. That is fine for trying the game on a phone. For the Play Store, make your own key, put its details in `android/key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) and keep both out of the repo. `tests/icon.html` draws the app icon from the game's bullet.
