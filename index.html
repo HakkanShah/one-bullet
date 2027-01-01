@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One Bullet</title>
+<meta name="claude:search" content="One Bullet is a 3D slow-motion action game where you are the bullet. Fire one shot, drag to steer it through glass, fans, trains and crowds, and hit the red target. Five short cinematic levels with instant rewind and a replay of every hit. A one-finger skill game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0a10">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="One Bullet, a 3D game"></canvas>
+<div id="shade"></div>
+<div id="flash"></div>
+<div id="mark"><i></i><b></b></div>
+<div id="hud"><span id="lv"></span><button id="snd" aria-label="Sound">Sound on</button></div>
+<div id="title"><h1>One<br>bullet</h1><p>You are the bullet. Hit the red target.</p></div>
+<p id="go">Tap to fire</p>
+<p id="hint"></p>
+<p id="word" aria-live="polite"></p>
+<div id="end" hidden><h2></h2><dl></dl><div><button id="again">Again</button><button id="next">Next shot</button></div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
