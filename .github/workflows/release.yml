@@ -1,0 +1,16 @@
+name: Release 1.10
+on:
+  push:
+    branches: [release-1.10]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "f3f407c0016ce8a9267acc8587c87267a72b8cf919d804ae65e804a17c0f2119  out/OneBullet-1.10.apk" | sha256sum -c
+      - run: gh release create v1.10 out/OneBullet-1.10.apk --target f3360cb5caf45eda7e5815e0ad3d2cd9232dc84f --title "One Bullet 1.10" --notes-file out/notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
