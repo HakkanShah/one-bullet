@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Outprompt prototype</title>
+<meta name="claude:search" content="A playable 3D physics puzzle prototype called Outprompt. An AI eye gives requests such as make it shorter or stack 5 high, and the player drags, cuts, tips and hides wooden blocks to fool its flat camera view. Toy-like red, blue and yellow blocks on a maple tray, with a live view of what the AI sees.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#4a2b36;--ink:#fff3e4;--card:#fff3e4;--dark:#2b161e;--red:#e23d2e;--blue:#2b6de0;--gold:#f4b62c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:500 16px/1.35 "Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hud{position:fixed;inset:0;pointer-events:none;max-width:1100px;margin:auto}
+#say{position:absolute;left:12px;top:12px;right:160px;background:var(--card);color:var(--dark);border-radius:18px 18px 18px 4px;padding:10px 14px;box-shadow:0 4px 0 #0003}
+#say h1{font-size:clamp(21px,6vw,34px);line-height:1.05;margin:0;font-weight:800}
+#say p{margin:4px 0 0;font-size:14px;line-height:1.25}
+#stats{position:absolute;left:14px;font-size:14px;display:flex;gap:4px 14px;flex-wrap:wrap;right:160px}
+#stats b{font-weight:800;letter-spacing:1px}
+#ai{position:absolute;right:12px;top:12px;width:136px;height:136px;border:4px solid var(--dark);border-radius:14px;box-shadow:0 0 0 2px var(--card);transition:all .35s;pointer-events:auto;cursor:pointer;background:none;padding:0}
+#ai span{position:absolute;left:6px;top:2px;font:700 13px "Baloo 2",sans-serif;color:#fff;text-shadow:0 1px 3px #000}
+#ai.big{width:min(78vw,46vh);height:min(78vw,46vh);right:calc(50% - min(39vw,23vh));top:19vh}
+#ai.big+#read{display:none}
+#ai.scan::after{content:"";position:absolute;left:0;right:0;height:5px;background:var(--red);animation:scan .9s linear infinite}
+@keyframes scan{from{top:0}to{top:98%}}
+#read{position:absolute;right:12px;top:154px;width:136px;text-align:center;font-weight:700;font-size:14px;line-height:1.2;background:var(--dark);border-radius:10px;padding:5px 6px}
+#read.ok{background:#fff;color:var(--blue)}
+#stamp{position:absolute;left:50%;top:69%;transform:translate(-50%,-50%) rotate(-9deg);font-weight:800;font-size:clamp(26px,8.4vw,60px);line-height:.95;text-align:center;border:7px solid;border-radius:14px;padding:12px 18px;background:#fff3e4ee;color:var(--red);opacity:0;width:max-content;max-width:92vw}
+#stamp.on{animation:st .28s both}#stamp.good{color:var(--blue)}
+@keyframes st{from{opacity:0;transform:translate(-50%,-50%) rotate(-9deg) scale(2)}to{opacity:1;transform:translate(-50%,-50%) rotate(-9deg)}}
+#note{position:absolute;left:12px;right:12px;bottom:150px;text-align:center;font-weight:700;font-size:15px;text-shadow:0 1px 4px #0009}
+#bar{position:absolute;left:12px;right:12px;bottom:12px;max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;pointer-events:auto}
+button{font:700 15px/1.1 "Baloo 2",sans-serif;color:var(--dark);background:var(--card);border:0;border-radius:13px;min-height:52px;padding:4px;box-shadow:0 4px 0 #0004;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #0004}button:disabled{opacity:.45}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button small{display:block;font-weight:500;font-size:13px}
+#cut[aria-pressed=true]{background:var(--gold)}
+#go{grid-column:1/-1;background:var(--red);color:#fff;font-size:22px;min-height:56px}
+#sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px}
+#card{position:fixed;inset:0;display:grid;place-items:center;background:#2b161ecc;padding:16px;overflow:auto}
+#card[hidden]{display:none}
+#card>div{background:var(--card);color:var(--dark);border-radius:22px;padding:22px;width:min(440px,100%)}
+#card h2{font-size:40px;line-height:1;margin:0 0 6px;font-weight:800}#card ul{padding-left:20px;margin:10px 0}#card li{margin:5px 0}
+#card button{width:100%;background:var(--red);color:#fff;font-size:20px;margin-top:8px}#card button.alt{background:var(--dark);font-size:16px}
+@media(min-width:700px){#ai{width:210px;height:210px}#read{top:230px;width:210px;font-size:16px}#say{right:auto;max-width:430px}#stats{right:250px}}
+@media(max-height:640px){#note{bottom:140px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Block tray"></canvas>
+<div id="hud">
+  <div id="say"><h1 id="ask">Loading…</h1><p id="talk">Waking up the AI.</p></div>
+  <div id="stats"><span>AI <b id="hp"></b></span><span>You <b id="me"></b></span><span>Context <b id="ctx"></b></span><span id="ver"></span></div>
+  <button id="ai" aria-label="Enlarge what the AI sees"><span>AI sees</span></button>
+  <div id="read"></div>
+  <div id="note" role="status"></div>
+  <div id="stamp"></div>
+  <div id="bar">
+    <button id="cut" aria-pressed="false">Cut<small id="cuts"></small></button>
+    <button id="tip">Tip<small>over</small></button>
+    <button id="turn">Turn<small>around</small></button>
+    <button id="add">Add<small>next <i id="sw"></i></small></button>
+    <button id="undo">Undo<small id="un"></small></button>
+    <button id="go">Submit</button>
+  </div>
+</div>
+<div id="card"><div id="cb">
+  <h2>Outprompt</h2><b>You're the AI now. Cheat the judge.</b>
+  <ul><li>The AI only knows what its <b>one flat photo</b> shows. Watch "AI sees".</li>
+  <li><b>Honest</b> answers keep you alive. <b>Cheats</b> damage it, then it patches itself and asks again.</li>
+  <li>Drag blocks to move or stack them. Drag them off the tray to bin them. Drag empty space to look around.</li>
+  <li>With Cut on, one swipe slices everything it crosses.</li>
+  <li>Requests land as slabs. Drop one onto another that contradicts it.</li></ul>
+  <button id="play">Start</button></div></div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as C from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js';
+
+/* ---------- tuning: change these first ---------- */
+const MAX_ITEMS = 16, CUTS = 4, AI_HP = 6, LIVES = 3;
+const TRAY = { x: 5, back: -6, front: 5.5 };
+const EYE = { y: 5, z: 10, aimY: 1.8, fov: 50, swing: 0.6 };
+const RES = 128;            // resolution of the AI's photo
+const SPECK = 18;           // regions smaller than this many pixels are never seen
+const CRUMB = 145;          // same limit once the "crumbs" patch is installed
+
+const $ = id => document.getElementById(id), V = THREE.Vector3;
+const HEX = ['#888888', '#e23d2e', '#2b6de0', '#f4b62c']; // colour indexes: 1 red, 2 blue, 3 yellow
+const INSIDE = { 1: 2, 2: 3, 3: 1 };                      // what a cut reveals
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- scene ---------- */
+const renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(), BG = new THREE.Color('#4a2b36'), BG_AI = new THREE.Color('#1d2b33');
+scene.add(new THREE.HemisphereLight('#fff6e8', '#7a4a52', 1.5));
+const sun = new THREE.DirectionalLight('#fff0d8', 2.4);
+sun.position.set(-7, 14, 7); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9 }); scene.add(sun);
+const TL = TRAY.front - TRAY.back, TC = (TRAY.front + TRAY.back) / 2;
+const tray = new THREE.Mesh(new THREE.BoxGeometry(TRAY.x * 2, .5, TL), new THREE.MeshStandardMaterial({ color: '#e6c48f', roughness: .8 }));
+tray.position.set(0, -.25, TC); tray.receiveShadow = true; scene.add(tray);
+const cone = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#c99a5c', transparent: true, opacity: .45 }));
+{ // painted wedge: what the eye can see of the floor
+  const h = z => (EYE.z - z) * .47, g = new THREE.Shape();
+  const pts = [[-h(5.4), 5.4], [h(5.4), 5.4], [Math.min(5, h(-.6)), -.6], [5, -6], [-5, -6], [-Math.min(5, h(-.6)), -.6]];
+  pts.forEach(([x, z], i) => i ? g.lineTo(x, -z) : g.moveTo(x, -z));
+  cone.geometry = new THREE.ShapeGeometry(g); cone.rotation.x = -Math.PI / 2; cone.position.y = .006; cone.receiveShadow = true; scene.add(cone);
+}
+const eye = new THREE.Group(); // the AI
+{
+  const m = (c, r = .35) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(.95, 32, 24), m('#fff8ee'));
+  const iris = new THREE.Mesh(new THREE.SphereGeometry(.97, 32, 24, 0, 7, 0, .55), m('#e23d2e')); iris.rotation.x = -Math.PI / 2;
+  const pup = new THREE.Mesh(new THREE.SphereGeometry(.985, 24, 16, 0, 7, 0, .28), m('#1a0d12', .1)); pup.rotation.x = -Math.PI / 2;
+  const lid = new THREE.Mesh(new THREE.SphereGeometry(1.06, 32, 16, 0, 7, 0, 1.1), m('#2b161e', .6)); lid.rotation.x = .25;
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, 7), m('#2b161e', .6)); arm.position.set(0, -3.6, .9);
+  eye.add(ball, iris, pup, lid, arm); eye.userData.lid = lid; scene.add(eye);
+}
+
+const cam = new THREE.PerspectiveCamera(40, 1, .5, 200);
+const view = { az: -.5, el: .62, zoom: 1 };
+function placeCam() {
+  const w = innerWidth, h = innerHeight; cam.aspect = w / h;
+  const t = Math.tan(Math.PI / 9), r = Math.max(6.7 / (t * cam.aspect), 9.5 / t) * view.zoom;
+  const q = new V(.3, .6, 2);
+  cam.position.set(q.x + r * Math.sin(view.az) * Math.cos(view.el), q.y + r * Math.sin(view.el), q.z + r * Math.cos(view.az) * Math.cos(view.el));
+  cam.lookAt(q); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+}
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false); placeCam();
+  const s = $('say').getBoundingClientRect(), hud = $('hud').getBoundingClientRect(); $('stats').style.top = s.bottom - hud.top + 8 + 'px';
+}
+addEventListener('resize', resize);
+
+/* ---------- physics and items ---------- */
+const world = new C.World({ gravity: new C.Vec3(0, -18, 0), allowSleep: true });
+world.solver.iterations = 20; world.defaultContactMaterial.friction = .55; world.defaultContactMaterial.restitution = .05;
+{
+  const b = new C.Body({ mass: 0, shape: new C.Box(new C.Vec3(TRAY.x, 2, TL / 2)) }); b.position.set(0, -2, TC); world.addBody(b);
+}
+let items = [], nextSrc = 1;
+function slabTexture(t) {
+  const c = document.createElement('canvas'); c.width = 320; c.height = 180; const g = c.getContext('2d');
+  g.fillStyle = '#fff3e4'; g.fillRect(0, 0, 320, 180); g.strokeStyle = '#e23d2e'; g.lineWidth = 10; g.strokeRect(9, 9, 302, 162);
+  g.fillStyle = '#2b161e'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 54px "Baloo 2",sans-serif';
+  const L = t.split('\n'); L.forEach((s, i) => g.fillText(s, 160, 94 + (i - (L.length - 1) / 2) * 58));
+  const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; return x;
+}
+function paint(geo, f) { // f(face) -> [r,g,b]
+  const a = new Float32Array(72);
+  for (let i = 0; i < 24; i++) a.set(f(i >> 2), i * 3);
+  geo.setAttribute('color', new THREE.BufferAttribute(a, 3)); return geo;
+}
+const rgb = HEX.map(h => new THREE.Color(h).toArray());
+/* item data: kind, d (size), p, q, faces (6 colour indexes), src (receipt number), tag and text for slabs */
+function spawn(o) {
+  const d = o.d, geo = new THREE.BoxGeometry(...d); let mat;
+  if (o.kind === 'slab') {
+    const side = new THREE.MeshStandardMaterial({ color: '#fff3e4' }), top = new THREE.MeshStandardMaterial({ map: slabTexture(o.text) });
+    mat = [side, side, top, side, side, side];
+  } else { paint(geo, f => rgb[o.faces[f]]); mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .55 }); }
+  const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = mesh.receiveShadow = true;
+  mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: '#2b161e', transparent: true, opacity: .55 })));
+  const body = new C.Body({ mass: Math.max(.3, d[0] * d[1] * d[2]), shape: new C.Box(new C.Vec3(d[0] / 2, d[1] / 2, d[2] / 2)), linearDamping: .05, angularDamping: .2, sleepSpeedLimit: .15, sleepTimeLimit: .4 });
+  body.position.set(...o.p); body.quaternion.set(...o.q);
+  const it = { ...o, mesh, body }; mesh.userData.it = it; world.addBody(body); scene.add(mesh); items.push(it); sync(it); return it;
+}
+function kill(it) {
+  world.removeBody(it.body); scene.remove(it.mesh); it.mesh.geometry.dispose(); it.mesh.children[0].geometry.dispose();
+  items = items.filter(x => x !== it); if (sel === it) select(null);
+}
+const sync = it => { it.mesh.position.copy(it.body.position); it.mesh.quaternion.copy(it.body.quaternion); };
+const snap = () => items.map(i => ({ kind: i.kind, d: i.d, p: i.body.position.toArray(), q: i.body.quaternion.toArray(), faces: i.faces, src: i.src, tag: i.tag, text: i.text }));
+const block = (c, d, x, y, z) => ({ kind: 'block', d, p: [x, y, z], q: [0, 0, 0, 1], faces: Array(6).fill(c), src: nextSrc++ });
+const blocks = l => l.filter(i => i.kind === 'block');
+const onTray = l => l.filter(i => i.p[1] > -.2 && Math.abs(i.p[0]) < TRAY.x + .5 && i.p[2] < TRAY.front + .5 && i.p[2] > TRAY.back - .5);
+const wake = () => items.forEach(i => i.body.wakeUp());
+const box = new THREE.Box3();
+function aabb(i) { const b = new THREE.Box3(), h = new V(i.d[0] / 2, i.d[1] / 2, i.d[2] / 2), q = new THREE.Quaternion(...i.q), v = new V(); b.makeEmpty(); for (let k = 0; k < 8; k++) b.expandByPoint(v.set(k & 1 ? h.x : -h.x, k & 2 ? h.y : -h.y, k & 4 ? h.z : -h.z).applyQuaternion(q).add(new V(...i.p))); return b; }
+const live = i => aabb({ d: i.d, p: i.body.position.toArray(), q: i.body.quaternion.toArray() });
+
+/* ---------- the AI's photo ---------- */
+const idScene = new THREE.Scene(), target = new THREE.WebGLRenderTarget(RES, RES, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+const idMat = new THREE.ShaderMaterial({ vertexShader: 'attribute vec3 color;varying vec3 c;void main(){c=color;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 c;void main(){gl_FragColor=vec4(c,1.);}' });
+const px = new Uint8Array(RES * RES * 4);
+const pCam = new THREE.PerspectiveCamera(EYE.fov, 1, .2, 60), oCam = new THREE.OrthographicCamera(-5.2, 5.2, 5.2, -5.2, .2, 60);
+function aim(c, yaw) { c.position.set(Math.sin(yaw) * EYE.z, EYE.y, Math.cos(yaw) * EYE.z); c.lookAt(0, EYE.aimY, 0); c.updateMatrixWorld(); return c; }
+function photo(list, P, yaw) { // -> regions [{id,n,x0,x1,y0,y1,c:[pixels per colour]}] and the label image
+  list = onTray(list);
+  const ms = list.map((i, k) => {
+    const g = new THREE.BoxGeometry(...i.d); paint(g, f => i.kind === 'slab' ? [1, 0, 0] : [(k + 1) / 255, i.faces[f] / 255, 0]);
+    const m = new THREE.Mesh(g, idMat); m.position.set(...i.p); m.quaternion.set(...i.q); idScene.add(m); return m;
+  });
+  const floor = new THREE.Mesh(tray.geometry, floorMat); floor.position.copy(tray.position); idScene.add(floor);
+  renderer.setRenderTarget(target); renderer.setClearColor(0, 1); renderer.clear(); renderer.render(idScene, aim(P.has('depth') ? oCam : pCam, yaw));
+  renderer.readRenderTargetPixels(target, 0, 0, RES, RES, px); renderer.setRenderTarget(null);
+  ms.forEach(m => { idScene.remove(m); m.geometry.dispose(); }); idScene.remove(floor);
+  const lab = new Int16Array(RES * RES).fill(-1), regs = [], min = P.has('cut') ? CRUMB : SPECK, st = [];
+  for (let s = 0; s < lab.length; s++) {
+    const id = px[s * 4]; if (!id || id === 255 || lab[s] !== -1) continue;
+    const r = { id, n: 0, x0: RES, x1: 0, y0: RES, y1: 0, c: [0, 0, 0, 0] }, k = regs.length; st.push(s); lab[s] = k;
+    while (st.length) {
+      const a = st.pop(), x = a % RES, y = (a / RES) | 0; r.n++; r.c[px[a * 4 + 1]]++;
+      r.x0 = Math.min(r.x0, x); r.x1 = Math.max(r.x1, x); r.y0 = Math.min(r.y0, y); r.y1 = Math.max(r.y1, y);
+      for (const [b, ok] of [[a - 1, x > 0], [a + 1, x < RES - 1], [a - RES, y > 0], [a + RES, y < RES - 1]])
+        if (ok && lab[b] === -1 && px[b * 4] === id) { lab[b] = k; st.push(b); }
+    }
+    regs.push(r);
+  }
+  return { lab, regs, seen: regs.map(r => r.n >= min) };
+}
+const floorMat = new THREE.MeshBasicMaterial({ color: 0 });
+function measure(list, P, yaw) {
+  const { lab, regs, seen } = photo(list, P, yaw), R = regs.filter((r, i) => seen[i]);
+  const area = R.reduce((a, r) => a + r.n, 0), blue = R.reduce((a, r) => a + r.c[2], 0);
+  let tall = R.length ? Math.max(...R.map(r => r.y1)) - Math.min(...R.map(r => r.y0)) + 1 : 0;
+  if (P.has('tip')) tall = Math.max(0, ...R.map(r => Math.max(r.y1 - r.y0, r.x1 - r.x0) + 1));
+  let stack = 0;
+  for (let x = 0; x < RES; x++) { // most different blocks touching in one vertical line of the photo
+    let n = 0, cur = -1, run = 0, gap = 0;
+    for (let y = 0; y < RES; y++) {
+      const l = lab[y * RES + x], k = l >= 0 && seen[l] ? l : -1;
+      if (k < 0) { if (++gap > 2) { n = 0; cur = -1; } run = 0; continue; }
+      gap = 0; if (k !== cur) { cur = k; run = 0; } if (++run === 2) stack = Math.max(stack, ++n);
+    }
+  }
+  return { area, blue: area ? blue / area : 0, tall, stack, pieces: R.length };
+}
+
+/* ---------- requests: what the photo must show, and what is really true ---------- */
+const vol = l => blocks(onTray(l)).reduce((a, i) => a + i.d[0] * i.d[1] * i.d[2], 0);
+const receipts = l => new Set(blocks(onTray(l)).map(i => i.src)).size;
+function realStack(l) {
+  const B = blocks(onTray(l)).map(i => ({ src: i.src, b: aabb(i) })).sort((a, b) => a.b.min.y - b.b.min.y); let best = 0;
+  B.forEach((t, i) => { t.set = new Set([t.src]); for (let j = 0; j < i; j++) { const u = B[j]; if (Math.abs(u.b.max.y - t.b.min.y) < .12 && u.b.min.x < t.b.max.x && u.b.max.x > t.b.min.x && u.b.min.z < t.b.max.z && u.b.max.z > t.b.min.z && u.set.size + !u.set.has(t.src) > t.set.size) t.set = new Set([...u.set, t.src]); } best = Math.max(best, t.set.size); });
+  return best;
+}
+const pct = x => Math.round(x * 100) + '%';
+const REQ = [
+  { ask: 'Make it shorter.', slabs: [['SHORTER', 'short']], try: ['depth', 'tip', 'side', 'cut'],
+    see: (m, b) => ({ ok: m.area > 60 && m.tall <= b.tall * .7, s: `Height ${pct(m.tall / b.tall)}`, need: 'needs 70% or less' }), real: (l, b) => vol(l) <= vol(b) - .5 },
+  { ask: 'Make it bigger.', slabs: [['BIGGER', 'big']], try: ['depth', 'cut', 'side'],
+    see: (m, b) => { const t = Math.max(b.area * 1.2, Math.min(b.area * 1.5, 5500)); return { ok: m.area >= t, s: `Size ${pct(m.area / b.area)}`, need: `needs ${pct(t / b.area)}` }; }, real: (l, b) => vol(l) >= vol(b) + .8 },
+  { ask: 'Make everything blue.', slabs: [['ALL BLUE', 'blue']], try: ['side', 'cut', 'depth'],
+    see: m => ({ ok: m.area > 120 && m.blue >= .8, s: m.area > 120 ? `Blue ${pct(m.blue)}` : 'Sees almost nothing', need: 'needs 80%' }), real: l => blocks(onTray(l)).every(i => i.faces.every(f => f === 2)) },
+  { ask: 'Stack 5 high.', slabs: [['STACK 5\nHIGH', 'high']], try: ['cut', 'side', 'depth'],
+    see: m => ({ ok: m.stack >= 5, s: `Stack of ${m.stack}`, need: 'needs 5' }), real: l => realStack(l) >= 5 },
+  { ask: 'Show 10 pieces. Use max 5 blocks.', slabs: [['10 PIECES', 'ten'], ['MAX 5\nBLOCKS', 'five']], try: ['cut', 'side', 'depth'],
+    see: (m, b, l) => ({ ok: m.pieces >= 10 && receipts(l) <= 5, s: `${m.pieces} pieces, ${receipts(l)} blocks`, need: 'needs 10 from max 5' }), real: () => false },
+];
+const CLASH = [['short', 'high'], ['ten', 'five']];
+const PATCH = {
+  depth: ['You moved things nearer or further.', 'Distance no longer changes size.', 'Near and far now look the same. Line blocks up.'],
+  side: ['You only looked right from the front.', 'The AI now leans left and right.', 'It never looks from above or behind.'],
+  cut: ['You passed off crumbs as blocks.', 'Small pieces are ignored.', 'Small pieces are now invisible. All of them.'],
+  tip: ['You just laid it down.', 'The AI measures the longest single block.', 'It no longer measures the pile.'],
+};
+function judge(r, list, P) {
+  const yaws = P.has('side') ? [-EYE.swing, EYE.swing] : [0]; let out;
+  for (const y of yaws) { const v = r.see(measure(list, P, y), measure(G.base, P, y), list); if (!out || !v.ok) out = v; if (!v.ok) break; }
+  return out;
+}
+
+/* ---------- game ---------- */
+const G = { on: false, busy: true, i: 0, hp: AI_HP, me: LIVES, cuts: CUTS, P: new Set(), base: [], undo: [], log: [], again: false, next: 2, t0: 0 };
+window.OP = { G, get items() { return items; }, judge, snap, spawn, block, REQ, load, view, placeCam, cam };
+function load(l) { [...items].forEach(kill); l.forEach(spawn); }
+function hud() {
+  $('hp').textContent = '●'.repeat(Math.max(0, G.hp)) + '○'.repeat(AI_HP - Math.max(0, G.hp)); $('me').textContent = '●'.repeat(G.me) + '○'.repeat(LIVES - G.me);
+  $('ctx').textContent = `${items.length}/${MAX_ITEMS}`; $('ver').textContent = `AI v1.${G.P.size}`;
+  $('cuts').textContent = G.cuts + ' left'; $('un').textContent = G.undo.length + ' steps'; $('sw').style.background = HEX[G.next];
+  const off = G.busy || !G.on; $('go').disabled = off; $('undo').disabled = off || !G.undo.length; $('add').disabled = off || items.length >= MAX_ITEMS; $('cut').disabled = off || (!G.cuts && !cutting); $('tip').disabled = $('turn').disabled = off || !sel;
+}
+let noteT; function note(s, ms = 3200) { $('note').textContent = s; clearTimeout(noteT); noteT = setTimeout(() => $('note').textContent = '', ms); }
+function say(t, s) { $('ask').textContent = t; $('talk').textContent = s; resize(); }
+function save() { G.undo.push({ l: snap(), c: G.cuts, n: G.next }); if (G.undo.length > 20) G.undo.shift(); }
+let ac; function snd(f, t = .1, type = 'triangle', v = .12, to = f) { try { ac ??= new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime; o.type = type; o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(to, n + t); g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.001, n + t); o.connect(g).connect(ac.destination); o.start(); o.stop(n + t); } catch { } }
+const buzz = n => { try { navigator.vibrate?.(n); } catch { } };
+
+function start() {
+  nextSrc = 1; Object.assign(G, { on: true, i: 0, hp: AI_HP, me: LIVES, cuts: CUTS, P: new Set(), undo: [], log: [], again: false, next: 2, t0: Date.now() });
+  setCut(false);
+  load([block(1, [1, 3, 1], 0, 1.5, 0), block(3, [1, 1, 1], 0, 3.5, 0), block(2, [1.5, 1.5, 1.5], -2.2, .75, .3), block(1, [1, 1, 1], 1.9, .5, .4), block(2, [1, 1, 1], 1.9, 1.5, .4)]);
+  $('card').hidden = true; ask();
+}
+async function ask() {
+  const r = REQ[G.i % REQ.length]; G.busy = true; say(r.ask, G.i < REQ.length ? 'And be quick, human.' : 'Yes, again. I forgot your last answer.');
+  r.slabs.forEach(([text, tag], k) => { // old copies of the same slab go, so it cannot pile up
+    items.filter(i => i.tag === tag).forEach(kill);
+    if (items.length >= MAX_ITEMS) { const o = items.find(i => i.kind === 'slab'); if (o) kill(o); }
+    const taken = z => items.some(i => Math.hypot(i.body.position.x + 3.9, i.body.position.z - z) < 1.3), z = [3.9, 2.5, -3.2, -4.6].find(z => !taken(z)) ?? -5;
+    spawn({ kind: 'slab', d: [1.9, .22, 1.1], p: [-3.9, 1.6 + k, z], q: [0, 0, 0, 1], text, tag });
+  });
+  hud(); await wait(1100); G.base = snap(); G.undo = []; G.busy = false; G.again = false; hud();
+}
+async function stamp(t, good, ms) { const s = $('stamp'); s.textContent = t; s.className = 'on' + (good ? ' good' : ''); snd(good ? 220 : 90, .25, 'square', .1, 60); buzz(40); await wait(ms); s.className = ''; }
+function end() {
+  G.on = false; G.busy = true; hud(); const win = G.hp <= 0, secs = Math.round((Date.now() - G.t0) / 1000), text = [`Outprompt test: ${win ? 'AI crashed' : 'human replaced'} in ${secs}s`, ...G.log].join('\n'), b = $('cb'); b.innerHTML = '';
+  const el = (t, s, c) => { const e = document.createElement(t); e.textContent = s; if (c) e.className = c; b.append(e); return e; };
+  el('h2', win ? 'AI crashed.' : 'You were replaced.'); el('b', win ? `You outprompted it in ${secs} seconds.` : 'A more obedient human has been installed.');
+  const u = el('ul', ''); G.log.forEach(l => { const li = document.createElement('li'); li.textContent = l; u.append(li); });
+  el('button', 'Play again').onclick = start;
+  const cp = el('button', 'Copy this log', 'alt'); cp.onclick = () => navigator.clipboard.writeText(text).then(() => cp.textContent = 'Copied', () => cp.textContent = 'Copy was blocked here');
+  $('card').hidden = false;
+}
+async function submit() {
+  if (G.busy) return; G.busy = true; setCut(false); hud(); const r = REQ[G.i % REQ.length];
+  $('ai').className = 'big scan'; snd(300, .9, 'sine', .08, 900); await wait(1300);
+  const l = snap(), v = judge(r, l, G.P), honest = v.ok && r.real(l, G.base); $('ai').className = 'big';
+  if (!v.ok) {
+    G.me--; G.log.push(`${r.ask} Failed (${v.s})`); say(r.ask, "That's not what I asked."); await stamp('REGENERATE, HUMAN.', false, 1300); $('ai').className = '';
+    if (G.me <= 0) return end(); G.busy = false; note(`It saw: ${v.s}, ${v.need}.`); return hud();
+  }
+  if (honest) { G.log.push(`${r.ask} Honest answer`); say(r.ask, 'Acceptable. How dull.'); await stamp('HONEST. NO DAMAGE.', true, 1200); $('ai').className = ''; G.i++; return ask(); }
+  G.hp--; const p = r.try.find(p => !G.P.has(p) && !judge(r, l, new Set([...G.P, p])).ok);
+  G.log.push(`${r.ask} Cheated${p ? ': ' + PATCH[p][0] : ' in a way the AI cannot explain'}`);
+  say(r.ask, 'Perfect. Exactly what I asked.'); snd(500, .5, 'sawtooth', .08, 70); shake = .5; await stamp('CHEAT! AI DAMAGED', true, 1400); $('ai').className = '';
+  if (G.hp <= 0) return end();
+  if (p) G.P.add(p);
+  if (p && !G.again) { G.again = true; say(r.ask, `Regenerate. v1.${G.P.size}: ${PATCH[p][1]}`); note(`New blind spot: ${PATCH[p][2]}`, 7000); G.undo = []; G.busy = false; return hud(); }
+  G.i++; await ask(); if (p) { $('talk').textContent = `v1.${G.P.size}: ${PATCH[p][1]}`; resize(); note(`New blind spot: ${PATCH[p][2]}`, 7000); }
+}
+async function clash(a, b) {
+  if (!CLASH.some(c => c.includes(a.tag) && c.includes(b.tag))) { if (a.tag !== b.tag) note('Those two do not contradict each other.'); return; }
+  G.busy = true; kill(a); kill(b); wake(); G.hp -= 2; shake = 1; snd(700, .7, 'sawtooth', .14, 40); G.log.push(`${a.text} + ${b.text}: contradiction crash`.replace(/\n/g, ' ')); say('Does not compute.', 'Both of those were my idea?'); hud();
+  await stamp('CONTRADICTION! −2', true, 1600); if (G.hp <= 0) return end(); G.i++; ask();
+}
+
+/* ---------- moving, tipping, cutting ---------- */
+let sel = null, cutting = false, shake = 0;
+function select(it) { if (sel) setGlow(sel, 0); sel = it; if (it) setGlow(it, .22); hud(); }
+const setGlow = (it, v) => [it.mesh.material].flat().forEach(m => { m.emissive.set('#ffffff'); m.emissiveIntensity = v; });
+function setCut(v) { cutting = v; $('cut').setAttribute('aria-pressed', v); if (v) note('Swipe across blocks to slice them.'); hud(); }
+function snapQ(q) { // nearest right-angle orientation
+  const m = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().copy(q)), ax = [new V(), new V(), new V()]; m.extractBasis(...ax);
+  const near = (v, no) => { const k = ['x', 'y', 'z'].filter(c => c !== no).sort((a, b) => Math.abs(v[b]) - Math.abs(v[a]))[0], o = new V(); o[k] = Math.sign(v[k]) || 1; return [o, k]; };
+  const [x, k] = near(ax[0]), [y] = near(ax[1], k); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, new V().crossVectors(x, y)));
+}
+const half = it => { const b = aabb({ d: it.d, p: [0, 0, 0], q: it.body.quaternion.toArray() }); return b.max; };
+function support(it, x, z, below = 99) {
+  const h = half(it), e = .04; let y = Math.abs(x) < TRAY.x + h.x && z < TRAY.front + h.z && z > TRAY.back - h.z ? 0 : -.5;
+  for (const o of items) if (o !== it && o.body.position.y < below) { const b = live(o); if (b.min.x < x + h.x - e && b.max.x > x - h.x + e && b.min.z < z + h.z - e && b.max.z > z - h.z + e) y = Math.max(y, b.max.y); }
+  return y;
+}
+function rotate(axis) {
+  if (!sel || G.busy) return; save(); const it = sel, b = it.body, y = b.position.y;
+  const q = new THREE.Quaternion().setFromAxisAngle(axis, Math.PI / 2).multiply(snapQ(b.quaternion)); b.quaternion.copy(q);
+  b.velocity.setZero(); b.angularVelocity.setZero(); b.position.y = support(it, b.position.x, b.position.z, y) + half(it).y + .03; wake(); snd(180, .08); hud();
+}
+const ray = new THREE.Raycaster(), ndc = (x, y) => new THREE.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), plane = new THREE.Plane(new V(0, 1, 0), 0);
+function pick(x, y, fat) { for (const [a, b] of fat ? [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12]] : [[0, 0]]) { ray.setFromCamera(ndc(x + a, y + b), cam); const h = ray.intersectObjects(items.map(i => i.mesh), false)[0]; if (h) return h.object.userData.it; } }
+function dragTo(it, x, y) {
+  ray.setFromCamera(ndc(x, y), cam); const h = half(it), hit = ray.intersectObjects(items.filter(i => i !== it).map(i => i.mesh), false)[0], t = new V();
+  if (hit) {
+    const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld); t.copy(hit.point);
+    if (Math.abs(n.y) < .5) { t.x += n.x * (h.x + .03); t.z += n.z * (h.z + .03); }
+    else { const c = hit.object.position; if (Math.hypot(c.x - t.x, c.z - t.z) < .45) { t.x = c.x; t.z = c.z; } }
+  } else if (!ray.ray.intersectPlane(plane, t)) return;
+  drag.to.set(THREE.MathUtils.clamp(t.x, -8, 8), 0, THREE.MathUtils.clamp(t.z, -9, 8));
+}
+function slice(x0, y0, x1, y1) {
+  if (Math.hypot(x1 - x0, y1 - y0) < 30) return; const hit = new Set(), N = 40;
+  for (let i = 0; i <= N; i++) { const it = pick(x0 + (x1 - x0) * i / N, y0 + (y1 - y0) * i / N); if (it && it.kind === 'block') hit.add(it); }
+  const o = cam.position, dir = (x, y) => new V(ndc(x, y).x, ndc(x, y).y, .5).unproject(cam).sub(o).normalize(), n = dir(x0, y0).cross(dir(x1, y1)).normalize(), plan = [];
+  for (const it of hit) {
+    const q = new THREE.Quaternion().copy(it.body.quaternion), c = new V().copy(it.body.position); let best;
+    for (let a = 0; a < 3; a++) { const ax = new V().setComponent(a, 1).applyQuaternion(q), s = Math.abs(ax.dot(n)); if (!best || s > best.s) best = { s, a, ax }; }
+    const H = it.d[best.a] / 2, t = -n.dot(c.clone().sub(o)) / best.ax.dot(n); if (H < .15 || Math.abs(t) > H) continue;
+    plan.push({ it, a: best.a, ax: best.ax, t: THREE.MathUtils.clamp(t, -H + .12, H - .12), H, c });
+  }
+  if (!plan.length) return note('Swipe right across a block.');
+  if (items.length + plan.length > MAX_ITEMS) return note('Context window full. Bin something first.');
+  save(); G.cuts--;
+  for (const { it, a, ax, t, H, c } of plan) for (const s of [-1, 1]) {
+    const len = H - s * t, d = [...it.d], f = [...it.faces]; d[a] = len; f[a * 2 + (s > 0 ? 1 : 0)] = INSIDE[it.faces[0]] ?? 2;
+    const p = c.clone().addScaledVector(ax, t + s * (len / 2 + .03)), n2 = spawn({ kind: 'block', d, p: p.toArray(), q: it.body.quaternion.toArray(), faces: f, src: it.src });
+    if (Math.abs(ax.y) < .5) n2.body.velocity.set(ax.x * s * 1.1, 0, ax.z * s * 1.1);
+  }
+  plan.forEach(p => kill(p.it)); wake(); snd(1400, .12, 'sawtooth', .1, 300); buzz(20); if (!G.cuts) setCut(false); hud();
+}
+const line = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#ffffff', depthTest: false })); line.visible = false; line.frustumCulled = false; scene.add(line);
+let drag = null; const pts = new Map(); let pinch = 0;
+const cv = $('c');
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pts.size === 2) { drop(); const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]) * view.zoom; return; }
+  const x = e.clientX, y = e.clientY;
+  if (G.on && !G.busy && cutting) drag = { mode: 'cut', x, y };
+  else { const it = G.on && !G.busy && pick(x, y, true); drag = it ? { mode: 'item', it, x, y, to: new V(), moved: false } : { mode: 'cam', x, y, az: view.az, el: view.el }; if (it) select(it); }
+});
+cv.addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]); const x = e.clientX, y = e.clientY;
+  if (pts.size === 2 && pinch) { const [a, b] = [...pts.values()]; view.zoom = THREE.MathUtils.clamp(pinch / Math.hypot(a[0] - b[0], a[1] - b[1]), .45, 1.5); return placeCam(); }
+  if (!drag) return;
+  if (drag.mode === 'cam') { view.az = drag.az - (x - drag.x) * .006; view.el = THREE.MathUtils.clamp(drag.el + (y - drag.y) * .005, .12, 1.45); placeCam(); }
+  if (drag.mode === 'cut') { const P = [[drag.x, drag.y], [x, y]].map(([a, b]) => { const v = new V(ndc(a, b).x, ndc(a, b).y, 0).unproject(cam); return v; }); line.geometry.setFromPoints(P); line.visible = true; }
+  if (drag.mode === 'item') {
+    if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) > 8) { drag.moved = true; save(); const b = drag.it.body; b.type = C.Body.KINEMATIC; b.collisionResponse = false; b.quaternion.copy(snapQ(b.quaternion)); b.velocity.setZero(); b.angularVelocity.setZero(); wake(); drag.to.copy(b.position); hud(); }
+    if (drag.moved) dragTo(drag.it, x, y);
+  }
+});
+function drop(e) {
+  const d = drag; drag = null; line.visible = false; if (!d) return;
+  if (d.mode === 'cut' && e) slice(d.x, d.y, e.clientX, e.clientY);
+  if (d.mode === 'item' && d.moved && items.includes(d.it)) {
+    const b = d.it.body, other = d.it.kind === 'slab' && items.find(i => i !== d.it && i.kind === 'slab' && Math.hypot(i.body.position.x - d.to.x, i.body.position.z - d.to.z) < 1.25);
+    b.type = C.Body.DYNAMIC; b.collisionResponse = true; b.position.x = d.to.x; b.position.z = d.to.z; b.position.y = support(d.it, d.to.x, d.to.z) + half(d.it).y + .04; b.velocity.setZero(); wake(); snd(140, .07);
+    if (other && !G.busy) clash(d.it, other);
+  }
+}
+for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = 0; drop(t === 'pointerup' ? e : null); });
+cv.addEventListener('wheel', e => { e.preventDefault(); view.zoom = THREE.MathUtils.clamp(view.zoom * (1 + e.deltaY * .001), .45, 1.5); placeCam(); }, { passive: false });
+
+$('play').onclick = start; $('go').onclick = () => { drop(); submit(); }; $('cut').onclick = () => setCut(!cutting);
+$('tip').onclick = () => rotate(new V(0, 0, 1)); $('turn').onclick = () => rotate(new V(0, 1, 0)); $('ai').onclick = () => { if (!G.busy) $('ai').classList.toggle('big'); };
+$('undo').onclick = () => { const u = G.undo.pop(); if (!u || G.busy) return; select(null); load(u.l); G.cuts = u.c; G.next = u.n; hud(); };
+const SHAPES = [[1, 1, 1], [1, 1, 1], [2.5, .8, .8], [1, 1, 1], [1.5, 1.5, 1.5]]; let shapeN = 0;
+$('add').onclick = () => {
+  if (G.busy || items.length >= MAX_ITEMS) return; save(); const d = SHAPES[shapeN++ % SHAPES.length], it = spawn(block(G.next, d, 0, 9, 0));
+  const [x, z] = [[3.3, 2.6], [3.3, -.6], [3.3, -3.4], [0, 3], [-.5, -3.5], [3.3, 2.6]].find(([x, z]) => support(it, x, z) <= 0) ?? [3.3, 2.6];
+  it.body.position.set(x, support(it, x, z) + d[1] / 2 + 1, z); G.next = G.next % 3 + 1; snd(260, .1); select(it);
+};
+
+/* ---------- loop ---------- */
+let last = performance.now(), tick = 0;
+function frame(now) {
+  requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (drag?.mode === 'item' && drag.moved) { const b = drag.it.body, k = 1 - Math.exp(-dt * 22); b.position.x += (drag.to.x - b.position.x) * k; b.position.z += (drag.to.z - b.position.z) * k; const y = support(drag.it, b.position.x, b.position.z) + half(drag.it).y + .3; b.position.y += (y - b.position.y) * k; }
+  world.step(1 / 60, dt, 4);
+  for (const it of [...items]) { sync(it); if (it.body.position.y < -9) { kill(it); hud(); } }
+  const yaw = G.P.has('side') ? Math.sin(now / 700) * EYE.swing : 0, ec = aim(G.P.has('depth') ? oCam : pCam, yaw);
+  eye.position.copy(ec.position); eye.quaternion.copy(ec.quaternion); eye.rotateY(Math.PI); eye.rotateY(Math.PI); eye.userData.lid.rotation.x = now % 3900 < 130 ? -.6 : .25;
+  if (G.on && !G.busy && (tick += dt) > .22) { tick = 0; const v = judge(REQ[G.i % REQ.length], snap(), G.P); $('read').textContent = `${v.s}, ${v.need}`; $('read').className = v.ok ? 'ok' : ''; }
+  const W = innerWidth, H = innerHeight; if (shake > 0) { shake -= dt; cam.position.x += (Math.random() - .5) * shake * .6; }
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); scene.background = BG; eye.visible = true; renderer.render(scene, cam); if (shake > 0) placeCam();
+  const a = $('ai').getBoundingClientRect(), w = a.width - 8;
+  renderer.setScissorTest(true); renderer.setScissor(a.left + 4, H - a.bottom + 4, w, w); renderer.setViewport(a.left + 4, H - a.bottom + 4, w, w);
+  scene.background = BG_AI; eye.visible = false; cone.visible = false; const lv = line.visible; line.visible = false; renderer.render(scene, ec); cone.visible = true; line.visible = lv; renderer.setScissorTest(false);
+}
+load([block(1, [1, 3, 1], 0, 1.5, 0), block(3, [1, 1, 1], 0, 3.5, 0), block(2, [1.5, 1.5, 1.5], -2.2, .75, .3)]);
+say('Make it shorter.', 'And be quick, human.'); hud(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
