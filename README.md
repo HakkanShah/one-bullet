@@ -50,4 +50,6 @@ Build it on your own machine: `cd android && ANDROID_HOME=<sdk> ./gradlew :app:a
 
 Builds are signed with the test key in `android/app/test.keystore`. That is fine for trying the game on a phone. For the Play Store, make your own key, put its details in `android/key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) and keep both out of the repo. `tests/icon.html` draws the app icon from the game's bullet.
 
-Tests: `tests/prove.cjs` (every shot can be made), `tests/cheat.cjs` (flying along the edges does not win), `tests/back.cjs` (Back asks before leaving), `tests/power.cjs` (what each bullet breaks), `tests/fit.cjs` (every screen on eight phone sizes), `tests/hand.cjs` (real touches). Serve the folder on port 8125 first.
+Tests: `tests/prove.cjs` (every shot can be made), `tests/cheat.cjs` (flying along the edges does not win), `tests/back.cjs` (Back asks before leaving), `tests/power.cjs` (what each bullet breaks), `tests/fit.cjs` (every screen on eight phone sizes), `tests/hand.cjs` (real touches). `tests/survive.cjs` (a whole Survival run). Serve the folder on port 8125 first.
+
+The signature on the opening screen is drawn from the font Mr De Haviland (SIL Open Font License).

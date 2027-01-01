@@ -17,14 +17,14 @@ const ring = (r, t, z, mat) => { const g = new THREE.TorusGeometry(r, t, 14, 120
 const lamp = (c, k) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), fog: false });
 
 export const gun = new THREE.Group(), MUZZLE = 2.4; const chamber = new THREE.Group(), bore = new THREE.Group(), hot = lamp('#ff7a2a', 2.2), red = lamp('#ff2418', 4); {
-  const FL = 8; chamber.add(tube(-.1, .56, 120, 320, (z, a) => { // eight flutes sweep out from the throat
+  const FL = 8; chamber.add(tube(-.1, .56, 70, 256, (z, a) => { // eight flutes sweep out from the throat
     const k = clamp(z / .56, 0, 1), r = z < 0 ? HOLE : HOLE + .022 * sm(0, .012, z) + .37 * k ** 1.25, t = saw(a * FL / TAU), g = tooth(t, .2, .75, .025) * sm(.012, .07, z) * (1 - sm(.5, .535, z)); return [r + g * (.012 + .05 * k), (1 - .62 * g) * mix(.45, 1, sm(0, .2, z))];
   }, STEEL, z => -clamp(z / .56, 0, 1) * 1.05 * TAU / FL));
-  chamber.add(tube(.56, 1.9, 130, 320, (z, a) => { // stepped collars, then straight grooves beside the camera
+  chamber.add(tube(.56, 1.25, 84, 288, (z, a) => { // stepped collars, then straight grooves beside the camera
     let r = .4635 + .05 * sm(.585, .592, z) + .045 * sm(.72, .727, z), s = 1; const n = tooth(saw(a * 36 / TAU), .25, .75, .06) * tooth(z, .62, .69, .004); r += n * .022; s -= n * .7; const q = tooth(saw(a * 12 / TAU + .1), .3, .7, .02) * sm(.8, .82, z); r += q * .035; s -= q * .66; for (const c of [.765, .785]) { const e = tooth(z, c - .004, c + .004, .002); r += e * .012; s -= e * .6; } return [r, s * mix(1, .35, sm(.9, 1.5, z))];
   }, STEEL));
   chamber.add(ring(HOLE + .0125, .0125, .004, BRASS), ring(HOLE + .029, .0022, .012, hot), ring(.487, .0028, .583, red)); const plug = new THREE.Mesh(new THREE.CircleGeometry(HOLE * 1.1, 32), new THREE.MeshBasicMaterial({ color: '#010101', fog: false })); plug.position.z = -.09; chamber.add(plug); // nothing shows past the bullet
-  const R = .25; bore.add(tube(-MUZZLE, 1, 110, 240, (z, a) => { const g = tooth(saw(a * 6 / TAU), .25, .75, .05); return [R + g * .03, 1.5 - 1.05 * g]; }, STEEL, z => -z * 1.15), ring(R + .05, .022, -MUZZLE, STEEL)); gun.add(chamber, bore); bore.visible = false;
+  const R = .25; bore.add(tube(-MUZZLE, 1, 60, 168, (z, a) => { const g = tooth(saw(a * 6 / TAU), .25, .75, .05); return [R + g * .03, 1.5 - 1.05 * g]; }, STEEL, z => -z * 1.15), ring(R + .05, .022, -MUZZLE, STEEL)); gun.add(chamber, bore); bore.visible = false;
 }
 let t0 = 0; export const fireGun = () => { chamber.visible = false; bore.visible = true; }, resetGun = p => { gun.position.copy(p); chamber.visible = true; bore.visible = false; };
 export function gunTick(dt, still) { t0 += dt; hot.color.set('#ff7a2a').multiplyScalar(1.9 + (still ? 0 : Math.sin(t0 * 2.2) * .7)); }
