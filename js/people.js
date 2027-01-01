@@ -45,3 +45,5 @@ export class Person {
   free() { this.m.material.dispose();  this.sk.dispose(); }
 }
 export const rest = keep => { for (const k in cast) if (!keep.includes(k)) cast[k].maps?.forEach(t => t.dispose()); }; // drop the pictures of people who are not in this world
+
+export const outline = on => { ghost.visible = on; }; // the red outline behind walls

@@ -21,7 +21,7 @@ Any static web server works, for example `python3 -m http.server 8125`, then ope
 | `js/fx.js` | The bullet, weather, sky, aim line, smoke |
 | `js/post.js` | The film look: glow, speed blur, shockwaves, focus |
 | `js/tex.js`, `js/assets.js` | Surfaces and lighting |
-| `js/sound.js` | Every sound and all the music, made in code. Only the announcer is recorded (`assets/v-*.mp3`) |
+| `js/sound.js` | Mixes the recorded sounds and music live: slow motion, ducking, wind, air of each world |
 
 Speed: only things near the bullet move or collide, still objects are merged, each world loads its own pictures and frees the last one's, and picture quality drops a step if frames run long.
 
@@ -37,7 +37,7 @@ With the server running on port 8125 and Playwright installed:
 
 - People: [MakeHuman](http://www.makehumancommunity.org/) base mesh, skins, hair and clothes, CC0. Built by `tools/people.py` and `tools/people-lod.mjs`.
 - Surfaces and lighting: [Poly Haven](https://polyhaven.com/), CC0. Packed by `tools/photos.py`.
-- Announcer voice made with [Kokoro-82M](https://github.com/hexgrad/kokoro), Apache 2.0.
+- Sounds, music and announcer made with [ElevenLabs](https://elevenlabs.io) on the free plan: credit is required and the game may not be sold or carry ads with them. The originals are in `sound/`; `python tools/sound.py` turns them into `assets/s-*.mp3` and `js/loops.js`.
 - [three.js](https://threejs.org/), MIT. Barlow typeface, SIL Open Font License.
 
 ## Android app

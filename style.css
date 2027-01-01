@@ -149,3 +149,29 @@ body:not(.intro,.fly,.home,.sheet,.done) #tap.on{opacity:1}
 @keyframes bit{0%{opacity:0;transform:rotate(var(--r))}4%{opacity:1;transform:rotate(var(--r))}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scaleX(.3)}}@keyframes show{to{opacity:1}}
 @media (min-aspect-ratio:1/1){#home h1{font-size:min(34vh,15vw)}#home>div{align-self:flex-end;max-width:400px}#play{min-height:76px}#home nav button{min-height:66px}#home{flex-direction:row;align-items:flex-start}#tap{left:auto;right:28%;bottom:calc(var(--bot) + 110px)}}
 @media (max-height:480px){.pad{height:96px;margin-bottom:6px}#tut{padding-bottom:var(--bot)}#tut b{font-size:44px}}
+
+/* ---------- buttons: steel plates with two corners cut along the path of the bullet ---------- */
+:root{--plate:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,13px 100%,0 calc(100% - 13px));--steel:linear-gradient(165deg,#3a3842,#1b1a21 55%,#131218)}
+.ic{width:30px;height:30px;flex:none;display:block}
+nav button,#nav button,#end button,.shut-x,#skip,#prefs>button,#racks button,section button{clip-path:var(--plate);border-radius:0;transition:transform .1s,filter .1s}
+nav button,#home nav button,#end button,nav #goH,#skip{background:var(--steel);display:grid;place-items:center;box-shadow:inset 0 1px #fff4}
+button:active{transform:scale(.94);filter:brightness(1.35)}
+#dock nav{justify-content:center;gap:12px}#dock nav button,nav #goH{flex:none;width:76px;height:62px;padding:0}
+#home nav button{display:grid;gap:5px;min-height:82px}#home nav .ic,#home nav svg{width:30px;height:30px}
+#play,#end #next{clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px));border-radius:0;background:linear-gradient(165deg,#ff4a50,#ee1628 38%,#b30a1c);box-shadow:inset 0 2px #ffb0a8a0,inset 0 -3px #0003}
+#play{position:relative;min-height:100px;justify-content:flex-start;gap:16px;padding:0 26px}#play::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:26%;background:linear-gradient(90deg,transparent,#fff6,transparent);transform:translateX(-160%) skewX(-20deg);animation:glint 3.6s 1s infinite}@keyframes glint{0%{transform:translateX(-160%) skewX(-20deg)}28%,100%{transform:translateX(560%) skewX(-20deg)}}
+#play b{font-size:62px}#play small{margin-left:auto;font:italic 800 54px/1 Barlow,Arial,sans-serif;opacity:.55;font-variant-numeric:tabular-nums}
+#rank{position:absolute;right:var(--in);top:calc(var(--top) + 14px);display:flex;align-items:center;font:italic 800 30px/1 Barlow,Arial,sans-serif}#rank small{font-size:20px;opacity:.65}#rank .ic,#count .ic{color:var(--red);width:26px;height:26px}#count{display:flex;align-items:center;font-variant-numeric:tabular-nums}
+.shut-x{width:58px;height:52px;background:#fff;box-shadow:none}
+#end>div{gap:12px}#end button{min-height:72px}#end #endH,#end #again{flex:none;width:76px}#end #next{display:flex;align-items:center;justify-content:center;gap:12px;font-size:38px}#next .ic{width:32px;height:32px}#next span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stat{display:flex;gap:26px;font:italic 800 28px/1 Barlow,Arial,sans-serif}#stat span{display:flex;align-items:center;gap:8px}#stat .ic{width:24px;height:24px;opacity:.6}
+#marks{grid-template-columns:repeat(3,1fr);gap:10px}#marks li{flex-direction:column;gap:8px;font-size:18px;padding:14px 4px 11px;background:#ffffff12;clip-path:var(--plate);opacity:.55}#marks i{width:24px;height:42px;border-radius:12px 12px 2px 2px/20px 20px 2px 2px}#marks .on{background:#f0182a30}#marks .on i{background:linear-gradient(100deg,#7a3a1c,#e8a06a 40%,#ffe0bc 52%,#b0602e 78%,#6a3014);border-color:#ffd0a0}
+#skip{width:auto;padding:0 22px;text-decoration:none;display:none;grid-auto-flow:column;gap:10px}.help #skip{display:grid}
+.two{display:flex;gap:12px}.two i{width:22px;height:44px;background:var(--red);clip-path:path("M11 0a6 6 0 0 1 0 12a6 6 0 0 1 0-12M4 14h14a4 4 0 0 1 4 4v12h-4v14h-6v-12h-2v12h-6v-14h-4v-12a4 4 0 0 1 4-4z")}
+section button{background:#0c0b10d8}section h3 small{display:flex;align-items:center;gap:4px;font:italic 800 26px/1 Barlow,Arial,sans-serif}section h3 small .ic{width:22px;height:22px}section button i{width:8px;height:13px}
+section button.now{background:#fff}#racks button{background:var(--steel)}#racks .now{outline:0;background:linear-gradient(165deg,#ff4a50,#c20f20)}#racks i{width:30px;height:72px;border-radius:15px 15px 2px 2px/40px 40px 2px 2px;box-shadow:0 8px 14px #0008}
+/* hit calls are cut in two, like the name */
+#word.head,#word.eye{color:transparent;text-shadow:none;font-size:min(21vw,104px)}#word.head::before,#word.head::after,#word.eye::before,#word.eye::after{content:attr(data-t);position:absolute;inset:0;color:#fff;clip-path:polygon(0 -30%,100% -30%,100% 30%,0 76%);animation:cutA .5s both .12s cubic-bezier(.1,.9,.2,1)}#word.head::after,#word.eye::after{clip-path:polygon(0 76%,100% 30%,100% 140%,0 140%);animation-name:cutB}#word.eye::before,#word.eye::after{color:#ffc24a}
+@keyframes cutA{to{transform:translate(-5px,-5px)}}@keyframes cutB{to{transform:translate(7px,6px)}}
+.first #tip:empty{display:none}
+@media (min-aspect-ratio:1/1){#play{min-height:80px}#play b,#play small{font-size:46px}#home nav button{min-height:66px}#rank{right:auto;left:calc(var(--in) + 4px);top:auto;bottom:var(--bot)}#end button{min-height:60px}#marks li{flex-direction:row;padding:8px;justify-content:center}#marks i{width:13px;height:22px}}
