@@ -13,13 +13,15 @@ Any static web server works, for example `python3 -m http.server 8125`, then ope
 | --- | --- |
 | `js/main.js` | Flight, camera, slow time, aim line, hits, screens |
 | `js/levels.js`, `js/seeds.js` | The sixty shots, in order |
+| `js/extra.js` | How difficulty rises, moving targets, guards, shields, drones |
+| `js/boot.js` | The animated opening |
 | `js/worlds.js` | The ten places and their hazards |
 | `js/world.js` | Engine parts: shapes, collision by distance, breaking things |
 | `js/people.js` | The ten people and how they move |
 | `js/fx.js` | The bullet, weather, sky, aim line, smoke |
 | `js/post.js` | The film look: glow, speed blur, shockwaves, focus |
 | `js/tex.js`, `js/assets.js` | Surfaces and lighting |
-| `js/sound.js` | Every sound and all the music, made in code |
+| `js/sound.js` | Every sound and all the music, made in code. Only the announcer is recorded (`assets/v-*.mp3`) |
 
 Speed: only things near the bullet move or collide, still objects are merged, each world loads its own pictures and frees the last one's, and picture quality drops a step if frames run long.
 
@@ -35,6 +37,7 @@ With the server running on port 8125 and Playwright installed:
 
 - People: [MakeHuman](http://www.makehumancommunity.org/) base mesh, skins, hair and clothes, CC0. Built by `tools/people.py` and `tools/people-lod.mjs`.
 - Surfaces and lighting: [Poly Haven](https://polyhaven.com/), CC0. Packed by `tools/photos.py`.
+- Announcer voice made with [Kokoro-82M](https://github.com/hexgrad/kokoro), Apache 2.0.
 - [three.js](https://threejs.org/), MIT. Barlow typeface, SIL Open Font License.
 
 ## Android app

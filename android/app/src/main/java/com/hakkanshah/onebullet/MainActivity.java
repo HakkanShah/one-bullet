@@ -6,11 +6,9 @@ import android.graphics.Insets;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
-import android.os.SystemClock;
 import android.view.DisplayCutout;
 import android.view.Gravity;
 import android.view.View;
-import android.view.ViewTreeObserver;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
@@ -30,9 +28,8 @@ import java.util.Map;
 /** Shows the game full screen. Every file it asks for comes from inside the app. */
 public class MainActivity extends Activity {
     private static final String HOST = "game.onebullet.local", HOME = "https://" + HOST + "/index.html";
-    private static final Map<String, String> TYPES = Map.of("html", "text/html", "js", "text/javascript", "css", "text/css", "json", "application/json", "webp", "image/webp", "woff2", "font/woff2");
+    private static final Map<String, String> TYPES = Map.of("html", "text/html", "js", "text/javascript", "css", "text/css", "json", "application/json", "webp", "image/webp", "mp3", "audio/mpeg", "woff2", "font/woff2");
     private WebView web;
-    private boolean shown;
     private int lost; // times in a row the page died before it finished loading
 
     @Override protected void onCreate(Bundle saved) {
@@ -57,18 +54,6 @@ public class MainActivity extends Activity {
         if (m != null && m.isSustainedPerformanceModeSupported()) getWindow().setSustainedPerformanceMode(true);
     }
 
-    /** Keeps the splash up until the loading screen has been drawn, so there is no black gap. */
-    private void holdSplash() {
-        long end = SystemClock.uptimeMillis() + 4000;
-        web.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
-            @Override public boolean onPreDraw() {
-                if (!shown && SystemClock.uptimeMillis() < end) { web.postInvalidateDelayed(50); return false; }
-                web.getViewTreeObserver().removeOnPreDrawListener(this);
-                return true;
-            }
-        });
-    }
-
     private void open() {
         web = new WebView(this);
         web.setBackgroundColor(Color.rgb(8, 7, 11));
@@ -87,15 +72,13 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return file(r); }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return !HOST.equals(r.getUrl().getHost()); }
-            @Override public void onPageCommitVisible(WebView v, String url) { shown = true; }
             @Override public void onPageFinished(WebView v, String url) { lost = 0; insets(v.getRootWindowInsets()); }
             // Android may stop the page to free memory. Start it again; progress is saved.
-            @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { if (v == web) { shown = true; v.destroy(); web = null; if (++lost < 3) open(); else sorry(); } return true; }
+            @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { if (v == web) { v.destroy(); web = null; if (++lost < 3) open(); else sorry(); } return true; }
         });
         web.setOnApplyWindowInsetsListener((v, i) -> { insets(i); return i; });
         setContentView(web);
         fullScreen();
-        if (!shown) holdSplash();
         web.loadUrl(HOME);
     }
 
