@@ -33,7 +33,7 @@ import java.util.Map;
 
 /** Shows the game full screen. Every file it asks for comes from inside the app. */
 public class MainActivity extends Activity {
-    private static final String HOST = "game.onebullet.local", HOME = "https://" + HOST + "/index.html";
+    private static final String HOST = "game.onebullet.local", HOME = "https://" + HOST + "/index.html", SITE = "hakkan.is-a.dev";
     private static final Map<String, String> TYPES = Map.of("html", "text/html", "js", "text/javascript", "css", "text/css", "json", "application/json", "webp", "image/webp", "mp3", "audio/mpeg", "woff2", "font/woff2");
     static final String UPDATE = "com.hakkanshah.onebullet.UPDATE";
     private WebView web;
@@ -84,7 +84,7 @@ public class MainActivity extends Activity {
         s.setBlockNetworkLoads(true); // the game itself never goes online; only Updates does
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return file(r); }
-            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return !HOST.equals(r.getUrl().getHost()); }
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { if (SITE.equals(r.getUrl().getHost()) && r.hasGesture()) site(); return !HOST.equals(r.getUrl().getHost()); }
             @Override public void onPageFinished(WebView v, String url) { lost = 0; insets(v.getRootWindowInsets()); }
             // Android may stop the page to free memory. Start it again; progress is saved.
             @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { if (v == web) { v.destroy(); web = null; if (++lost < 3) open(); else sorry(); } return true; }
@@ -148,8 +148,13 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void update() { Updates.updateNow(MainActivity.this); }
         @JavascriptInterface public void auto(boolean on) { Updates.setAuto(MainActivity.this, on); runOnUiThread(MainActivity.this::tellPage); }
         @JavascriptInterface public void allow() { runOnUiThread(MainActivity.this::allow); }
+        @JavascriptInterface public void share(String text) { if (text == null || text.length() > 400) return; runOnUiThread(() -> { try { startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)); } catch (RuntimeException none) { /* nothing to share with */ } }); }
+        @JavascriptInterface public void first() { runOnUiThread(() -> { if (Build.VERSION.SDK_INT >= 33 && !Updates.canNotify(MainActivity.this) && !Updates.prefs(MainActivity.this).getBoolean("asked", false)) alerts(); }); }
         @JavascriptInterface public void alerts() { runOnUiThread(MainActivity.this::alerts); }
     }
+
+    /** The maker's page, in the phone's browser. */
+    private void site() { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://" + SITE))); } catch (RuntimeException none) { /* no browser */ } }
 
     /** The one switch Android needs before updates can go in with no questions. */
     private void allow() { try { startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); } catch (RuntimeException none) { /* this phone has no such page */ } }

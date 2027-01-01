@@ -16,9 +16,9 @@ function paint() {
 export function show(on) { if (on && !u.next || on === open) return false; open = on; $('up').hidden = !on; B.toggle('asking', on); if (on) { say.open(); $('upGo').focus({ preventScroll: true }); } else say.close(); return true; }
 export const isOpen = () => open;
 // Called on the home page, the only place where the player is not in the middle of something.
-export function atHome(save, keep, ask) {
+export function atHome(save, keep) {
   if (!P) return; if (P.fromNote() && u.next) return void show(true);
-  if (!save.told && save.open > 0 && !u.alerts && u.auto) { save.told = 1; keep(); setTimeout(() => B.contains('home') && !B.contains('asking') && !B.contains('sheet') && ask('Get a note when a new version is out?', 'Yes', () => P.alerts(), 'Not now'), 900); }
+  if (!save.told) { save.told = 1; keep(); if (!u.alerts) setTimeout(() => P.first(), 700); } // the first time the game opens: Android's own question
 }
 export function start(sounds) {
   if (!P) return; say = sounds; B.add('app'); $('upBox').hidden = false;
