@@ -1,4 +1,5 @@
 // What each bullet can break, and what happens where a bullet hits: chips, holes, dust and sparks that fit the material.
+import { grain } from './phone.js';
 import { THREE, V } from './world.js';
 import { puff } from './fx.js';
 const R = (a, b) => a + Math.random() * (b - a), set = (...a) => Object.fromEntries(a.map(k => [k, true]));
@@ -27,7 +28,7 @@ const draw = kind => { const c = document.createElement('canvas'); c.width = c.h
   else if (kind === 'wood') { soft(80, 'rgba(20,8,2,.8)'); for (let i = 0; i < 46; i++) { x.fillStyle = `rgba(${i % 3 ? '232,190,132' : '60,30,12'},${R(.5, 1)})`; const h = R(2, 7), y = 128 + R(-34, 34), l = R(30, 110); x.fillRect(128 - l * R(0, 1), y, l, h); } blob(30, .25, 14, '#0a0402'); }
   else if (kind === 'snow') { soft(120, 'rgba(70,90,120,.7)'); blob(44, .2, 18, 'rgba(40,52,74,.85)'); }
   else { line(20, 8, 126, 1.8, 'rgba(255,255,255,.95)', .1); for (const r of [26, 52, 86]) { x.lineWidth = 1.5; x.strokeStyle = 'rgba(235,250,255,.75)'; x.beginPath(); for (let i = 0; i <= 18; i++) { const a = i / 18 * 6.283, q = r * R(.86, 1.12); x[i ? 'lineTo' : 'moveTo'](128 + Math.cos(a) * q, 128 + Math.sin(a) * q); } x.stroke(); } soft(44, 'rgba(255,255,255,.95)'); blob(9, .2, 10, '#101418'); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8, side: THREE.DoubleSide }); };
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = grain(4); return new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8, side: THREE.DoubleSide }); };
 const SIZE = { stone: .7, metal: .5, wood: .6, snow: .8, glass: 1.1 }, HM = {}; for (const k in SIZE) { HM[k] = draw(k); HM[k].userData.keep = true; }
 const plane = new THREE.PlaneGeometry(1, 1), HP = Array.from({ length: 12 }, (_, i) => { const m = new THREE.Mesh(plane, HM[Object.keys(SIZE)[i % 5]]); m.scale.setScalar(0); hits.add(m); return m; }); plane.userData.keep = true; let hi = 0; const Z = V(0, 0, 1);
 export function hole(p, n, kind, on) { const m = HP[hi++ % HP.length]; hits.add(m); m.material = HM[kind]; m.position.copy(p).addScaledVector(n, .012); m.quaternion.setFromUnitVectors(Z, n); if (kind !== 'wood') m.rotateZ(R(0, 6)); m.scale.setScalar(SIZE[kind] * R(.85, 1.15)); if (on?.parent?.isGroup && on.matrixAutoUpdate) { m.updateMatrixWorld(); on.attach(m); } }

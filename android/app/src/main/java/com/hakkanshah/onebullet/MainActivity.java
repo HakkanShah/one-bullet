@@ -148,7 +148,13 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void update() { Updates.updateNow(MainActivity.this); }
         @JavascriptInterface public void auto(boolean on) { Updates.setAuto(MainActivity.this, on); runOnUiThread(MainActivity.this::tellPage); }
         @JavascriptInterface public void allow() { runOnUiThread(MainActivity.this::allow); }
-        @JavascriptInterface public void share(String text) { if (text == null || text.length() > 400) return; runOnUiThread(() -> { try { startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)); } catch (RuntimeException none) { /* nothing to share with */ } }); }
+        /** Opens the share sheet with the picture of the result. */
+        @JavascriptInterface public void picture(String data) {
+            if (data == null || data.length() > 12_000_000) return;
+            try (java.io.FileOutputStream f = new java.io.FileOutputStream(Shot.file(MainActivity.this))) { f.write(android.util.Base64.decode(data, android.util.Base64.DEFAULT)); } catch (IOException | IllegalArgumentException bad) { return; }
+            Uri u = Shot.uri();
+            runOnUiThread(() -> { try { Intent i = new Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); i.setClipData(android.content.ClipData.newRawUri(null, u)); startActivity(Intent.createChooser(i, null)); } catch (RuntimeException none) { /* nothing to share with */ } });
+        }
         @JavascriptInterface public void first() { runOnUiThread(() -> { if (Build.VERSION.SDK_INT >= 33 && !Updates.canNotify(MainActivity.this) && !Updates.prefs(MainActivity.this).getBoolean("asked", false)) alerts(); }); }
         @JavascriptInterface public void alerts() { runOnUiThread(MainActivity.this::alerts); }
     }

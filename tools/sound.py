@@ -82,7 +82,7 @@ save('cloth', finish(phone(one('cloth'), .6), -14), 64)
 save('pop', finish(pitch(band(shot[:int(.3 * SR)], 350, 9000), 1.35), -11, .15), 64)
 for k in ('whip', 'whip2', 'whip3'):  # cut so the pass itself is .06 s in
     a = load(k); i = max(0, peak(a) - int(.06 * SR)); save(k, finish(a[i:], -11), 64)
-save('beat', finish(phone(one('beat'), .35, 4), -10), 64); 
+
 save('back', finish(one('back'), -13), 64); a = load('rise'); i = peak(a); save('rise', finish(a[max(0, i - int(.62 * SR)):i + 2000], -13, .03), 64)
 save('tick', finish(phone(one('tick'), .6)[:int(.12 * SR)], -16, .06), 64); save('load', finish(one('load'), -13), 64); save('pick', finish(one('pick'), -11), 64)
 save('open', finish(band(one('open'), 150, 6000), -19, .2), 64); save('close', finish(phone(one('close'), .5), -16, .2), 64)

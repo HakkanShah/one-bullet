@@ -26,7 +26,9 @@ export const gun = new THREE.Group(), MUZZLE = 2.4; const chamber = new THREE.Gr
   chamber.add(ring(HOLE + .0125, .0125, .004, BRASS), ring(HOLE + .029, .0022, .012, hot), ring(.487, .0028, .583, red)); const plug = new THREE.Mesh(new THREE.CircleGeometry(HOLE * 1.1, 32), new THREE.MeshBasicMaterial({ color: '#010101', fog: false })); plug.position.z = -.09; chamber.add(plug); // nothing shows past the bullet
   const R = .25; bore.add(tube(-MUZZLE, 1, 60, 168, (z, a) => { const g = tooth(saw(a * 6 / TAU), .25, .75, .05); return [R + g * .03, 1.5 - 1.05 * g]; }, STEEL, z => -z * 1.15), ring(R + .05, .022, -MUZZLE, STEEL)); gun.add(chamber, bore); bore.visible = false;
 }
-let t0 = 0; export const fireGun = () => { chamber.visible = false; bore.visible = true; }, resetGun = p => { gun.position.copy(p); chamber.visible = true; bore.visible = false; };
+let t0 = 0; export const fireGun = () => { chamber.visible = false; bore.visible = true; }, resetGun = p => { gun.position.copy(p); chamber.scale.set(1, 1, 1); chamber.visible = true; bore.visible = false; };
+// In the opening look the barrel is open: the camera comes back through it. Then the chamber closes round the bullet. q: below 0 open, 0 to 1 closing
+export const closeGun = q => { chamber.visible = q >= 0; bore.visible = q < 0; const s = 1 + .9 * (1 - clamp(q, 0, 1)) ** 2; chamber.scale.set(s, s, 1); };
 export function gunTick(dt, still) { t0 += dt; hot.color.set('#ff7a2a').multiplyScalar(1.9 + (still ? 0 : Math.sin(t0 * 2.2) * .7)); }
 
 // Where the camera waits. It drifts round the bullet, and follows the tilt of the phone or the pointer.

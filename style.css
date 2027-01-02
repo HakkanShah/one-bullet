@@ -247,14 +247,14 @@ fieldset{border:0;margin:0 0 8px;padding:4px;display:grid;grid-template-columns:
 #end.sv #marks .sum{justify-content:flex-start;padding:0;clip-path:none;animation:none}#end.sv #marks .sum b{font-size:72px;line-height:.9}@media (min-aspect-ratio:1/1){#end.sv #marks .sum b{font-size:44px}}
 @media (min-aspect-ratio:1/1){#title .goals{max-width:min(36vw,360px)}}
 .endless #hint{bottom:calc(var(--bot) + 62px);font-size:21px}#title .how{margin-top:12px;font-size:20px}
-/* Home: the picture comes first. Both ways to play share one low line, and the three pages are plain icons under it */
-#home>div{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:8px 10px}#home nav{grid-column:1/-1}#home>div:has(#sv[hidden]) #play{grid-column:1/-1}
-#home #play{min-height:70px;padding:0 20px;gap:12px}#home #play svg{width:30px;height:30px;flex:none}#home #play b{font-size:42px}#home #play small{font-size:34px}
-#home #sv{display:grid;grid-template-columns:auto 1fr;align-content:center;align-items:center;gap:3px 8px;min-height:70px;padding:0 14px}#home #sv[hidden]{display:none}#home #sv svg{width:26px;height:26px}#home #sv b{font-size:22px;text-align:left}#home #sv small{grid-column:1/-1;margin:0;font-size:19px;text-align:left}#home #sv small:empty{display:none}
-#home nav button{min-height:54px;gap:3px;padding:0;background:none;box-shadow:none;clip-path:none;font-size:15px;text-shadow:0 1px 6px #000c}#home nav .ic,#home nav svg{width:25px;height:25px;filter:drop-shadow(0 1px 4px #000a)}
 .home:not(.sheet) #home::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:150px;background:linear-gradient(transparent,#08070bc0);pointer-events:none}
-@media (max-width:350px){#home #play{padding:0 14px;gap:9px}#home #play b{font-size:36px}#home #play small{font-size:28px}#home #sv{padding:0 10px}#home #sv b{font-size:19px}#home #sv svg{width:22px;height:22px}}
-@media (min-aspect-ratio:1/1){#home #play,#home #sv{min-height:62px}#home nav button{min-height:48px}}
-@media (max-width:350px){#home #sv{column-gap:5px;padding:0 8px}#home #sv b{font-size:18px}#home #sv svg{width:20px;height:20px}}
 /* Goals before a run: three quiet lines of text, no boxes over the picture */
 #title .goals{margin-top:14px;gap:5px;max-width:270px}#title .goals li{min-height:0;padding:0 0 5px;font-size:17px;background:none;clip-path:none;text-shadow:0 1px 6px #000c}#title .goals li::before{top:auto;height:2px;background:#ffb45a;z-index:1}#title .goals li::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:#fff3}#title .goals small{font-size:17px}
+
+/* Home: the picture comes first. One big Play, and the four pages are plain icons in one row under it */
+#home>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px;max-width:440px}#home #play{grid-column:1/-1}
+#home>div>button:not(#play){display:grid;justify-items:center;align-content:center;gap:6px;min-width:0;min-height:58px;padding:4px 0;background:none;box-shadow:none;clip-path:none;font-size:15px;line-height:1;color:#fff;text-shadow:0 1px 6px #000c;transition:transform .12s}#home>div>button:not(#play):active{transform:scale(.9)}#home>div>button:not(#play) svg{width:27px;height:27px;color:#fff;filter:drop-shadow(0 1px 4px #000a)}#home #sv svg{width:31px!important;color:#ffb45a!important}#home #sv:disabled{opacity:.4}
+@media (min-aspect-ratio:1/1){#home #play{min-height:70px}#home>div>button:not(#play){min-height:50px}}
+/* A missed target must be felt: red edges, a red word, a sound */
+#red{position:fixed;inset:0;opacity:0;pointer-events:none;box-shadow:inset 0 0 90px 20px #f0182a}#word.miss{color:#ff3b45}
+#title .dist+.goals{margin-top:12px}
