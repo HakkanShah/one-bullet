@@ -1,9 +1,9 @@
 # One Bullet
 
 You are the bullet. Fire, hold to slow time, drag to steer, and hit the one in red.
-Seventy-eight shots in thirteen worlds, each world with its own danger. One finger, plain English, no accounts, no ads, no server.
+Seventy-eight shots in thirteen worlds, each world with its own danger. Or play Endless: one bullet that never stops, through world after world. One finger, plain English, no accounts, no ads, no server.
 
-<p><img src="docs/home.webp" width="24%" alt="Home page"> <img src="docs/barrel.webp" width="24%" alt="Ready to fire"> <img src="docs/fly.webp" width="24%" alt="In flight"> <img src="docs/win.webp" width="24%" alt="Target down"></p>
+<p><img src="docs/home.webp" width="19%" alt="Home page"> <img src="docs/barrel.webp" width="19%" alt="Ready to fire"> <img src="docs/fly.webp" width="19%" alt="In flight"> <img src="docs/endless.webp" width="19%" alt="Endless"> <img src="docs/win.webp" width="19%" alt="Target down"></p>
 
 **Play on Android:** get the APK from [Releases](../../releases/latest). It keeps itself up to date.
 
@@ -17,6 +17,8 @@ Any static web server works, for example `python3 -m http.server 8125`, then ope
 | --- | --- |
 | `js/main.js` | Flight, camera, slow time, aim line, hits, screens |
 | `js/levels.js`, `js/seeds.js` | The shots, in order |
+| `js/endless.js`, `js/courses.js` | Endless: its courses, points and goals |
+| `js/tour.js` | The opening look at a shot, from the target back to the barrel |
 | `js/extra.js` | How difficulty rises, moving targets, guards, shields, drones |
 | `js/boot.js` | The animated opening |
 | `js/worlds.js`, `js/stages.js` | The thirteen places and their hazards |
@@ -72,7 +74,7 @@ An app that updates itself is not allowed in the Play Store. A Play Store build 
 2. Raise `versionCode` and `versionName` in `android/app/build.gradle`, and commit.
 3. Run `tools/release.sh "What is new"`. It builds, checks the key and version, and makes the GitHub release. Or do it by hand on github.com: Releases, Draft a new release, tag `v` + the version name, attach the APK, Publish.
 
-Tests: `tests/prove.cjs` (every shot can be made), `tests/cheat.cjs` (flying along the edges does not win), `tests/back.cjs` (Back asks before leaving), `tests/power.cjs` (what each bullet breaks), `tests/fit.cjs` (every screen on eight phone sizes), `tests/hand.cjs` (real touches). `tests/survive.cjs` (a whole Survival run), `tests/update.cjs` (update screens and the first-time demo). Serve the folder on port 8125 first.
+Tests: `tests/prove.cjs` (every shot can be made), `tests/cheat.cjs` (flying along the edges does not win), `tests/back.cjs` (Back asks before leaving), `tests/power.cjs` (what each bullet breaks), `tests/fit.cjs` (every screen on eight phone sizes), `tests/hand.cjs` (real touches). `tests/endless.cjs` (a whole Endless run), `tests/courses.cjs` (finds the Endless courses that can be flown), `tests/update.cjs` (update screens and the first-time demo). Serve the folder on port 8125 first.
 
 The signature on the opening screen is drawn from the font Mr Dafoe (SIL Open Font License).
 

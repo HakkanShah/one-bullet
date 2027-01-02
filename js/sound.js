@@ -3,7 +3,7 @@
 import { LOOPS } from './loops.js';
 export const snd = { on: true, fx: 1, mus: .7, voice: 1, ok: false, busy: false };
 const bank = {}, asked = {}, playing = new Set(), LEAD = .06, R = Math.random;
-let ac, out, lp, fxA, fxB, voc, musF, duck, musG, windG, windF, ambG, buzzG, rate = 1, dead = false, next = null, track = null, amb = null, want = 'menu', lat = 0;
+let ac, out, lp, fxA, fxB, voc, musF, duck, musG, windG, windF, ambG, buzzG, rate = 1, dead = false, next = null, tuneI = 0, track = null, amb = null, want = 'menu', lat = 0;
 const safe = f => (...a) => { if (dead) return; try { return f(...a); } catch (e) { dead = true; snd.ok = snd.busy = false; console.warn('Sound is off: ' + e.message); try { ac?.close(); } catch { } ac = null; } };
 const get = k => asked[k] ??= fetch(`assets/s-${k}.mp3`).then(r => { if (!r.ok) throw new Error(k); return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => { if (!LOOPS[k]) { const d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .008) i++; b.skip = i < d.length ? i / b.sampleRate : 0; } return bank[k] = b; }).catch(() => { delete asked[k]; }); // skip: silence some phones add in front when they unpack a file
 const to = (p, v, tc = .05) => { if (Math.abs((p.want ?? 1e9) - v) < Math.abs(v) * .015 + 1e-4) return; p.want = v; p.cancelScheduledValues(ac.currentTime); p.setTargetAtTime(v, ac.currentTime, tc); };
@@ -13,7 +13,7 @@ const AMB = ['city', 'factory', 'snow', 'gala', 'rain', 'desert', 'factory', 'de
 
 function loop(k, dst, v) { const s = ac.createBufferSource(), g = gain(0, dst); s.buffer = bank[k]; s.loop = true; s.loopStart = LEAD; s.loopEnd = LEAD + LOOPS[k]; s.connect(g); s.start(0, LEAD); g.gain.setTargetAtTime(v, ac.currentTime, .25); return { k, s, g, stop(t = .25) { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, t); s.stop(ac.currentTime + t * 6); s.onended = () => g.disconnect(); } }; }
 function song(k) { // change the music; only the menu and the present world stay in memory
-  want = k; if (!ac || track?.k === 'm-' + k) return; get('m-' + k).then(safe(() => { if (!ac || want !== k || track?.k === 'm-' + k || !bank['m-' + k]) return; track?.stop(); track = loop('m-' + k, musF, 1); for (const n in bank) if (/^m-\d/.test(n) && n !== 'm-' + k && n !== 'm-' + tune(next)) { delete bank[n]; delete asked[n]; } })); }
+  want = k; if (!ac || track?.k === 'm-' + k) return; get('m-' + k).then(safe(() => { if (!ac || want !== k || track?.k === 'm-' + k || !bank['m-' + k]) return; track?.stop(); track = loop('m-' + k, musF, 1); for (const n in bank) if (/^m-\d/.test(n) && n !== 'm-' + k && n !== 'm-' + tune(tuneI)) { delete bank[n]; delete asked[n]; } })); }
 function around(i) { const k = 'a-' + AMB[i]; if (amb?.k === k) return to(amb.g.gain, LOUD[i], .3); get(k).then(safe(() => { if (!ac || next !== i || !bank[k] || amb?.k === k) return; amb?.stop(.4); amb = loop(k, ambG, LOUD[i]); })); }
 const play = (k, v = 1, r = 1, o = {}) => { if (!ac || !snd.on || !bank[k]) return; const s = ac.createBufferSource(), g = ac.createGain(), base = r * (o.flat ? 1 : .97 + R() * .06); s.buffer = bank[k]; s.playbackRate.value = o.flat ? base : base * (.55 + .45 * rate); g.gain.value = v; if (!o.flat) { s.base = base; playing.add(s); } s.onended = () => { playing.delete(s); g.disconnect(); }; let n = s.connect(g); if (o.pan !== undefined && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, o.pan)); n = n.connect(p); } n.connect(o.say ? voc : o.clean ? fxB : fxA); s.start(ac.currentTime + Math.max(0, o.at || 0), bank[k].skip || 0); };
 const levels = () => { const o = snd.on ? 1 : 0; for (const [g, v] of [[fxA, snd.fx], [fxB, snd.fx], [voc, snd.voice * 1.25], [musG, snd.mus]]) to(g.gain, v * o, .04); };
@@ -29,13 +29,13 @@ export const wake = safe(quiet => {
   }
   if (!quiet && ac.state !== 'running') ac.resume()?.catch?.(() => { });
 });
-export const place = safe((W, i) => { next = i; if (!ac) return; around(i); get('m-' + tune(i)); });
+export const place = safe((W, i, hold) => { next = i; if (!hold) tuneI = i; if (!ac) return; around(i); get('m-' + tune(tuneI)); }); // hold: the music goes on into the next world
 export const mute = safe(() => { if (ac) levels(); });
 export const hush = h => { try { ac?.[h ? 'suspend' : 'resume'](); } catch { } };
 // How loud and how bright the music is in each part of the game.
-const MIX = { home: [.85, 19000], intro: [.6, 1500], ready: [.5, 900], fly: [.8, 19000], kill: [.1, 300], boom: [.3, 700], replay: [.6, 5000], fail: [.3, 350], rewind: [.4, 700], done: [.6, 19000] };
+const MIX = { home: [.85, 19000], intro: [.6, 1500], ready: [.5, 900], fly: [.8, 19000], kill: [.1, 300], boom: [.3, 700], warp: [.5, 900], replay: [.6, 5000], fail: [.3, 350], rewind: [.4, 700], done: [.6, 19000] };
 export const air = safe((state, slow, near, heat = 0, water = false, buzz = 0) => { // called every frame, so sound and picture never drift apart
-  if (!ac) return; const fly = state === 'fly', soft = fly && slow < .6, m = MIX[state] || MIX.ready; lat = ac.outputLatency || ac.baseLatency || .02; song(state === 'home' || next === null ? 'menu' : tune(next));
+  if (!ac) return; const fly = state === 'fly', soft = fly && slow < .6, m = MIX[state] || MIX.ready; lat = ac.outputLatency || ac.baseLatency || .02; song(state === 'home' || next === null ? 'menu' : tune(tuneI));
   to(musF.frequency, soft ? 620 : m[1], soft ? .05 : .09); if (track) { to(track.g.gain, soft ? .6 : m[0] + (fly ? heat * .2 : 0), .08); to(track.s.playbackRate, soft ? .8 : 1, .06); }
   to(windG.gain, fly ? .12 + slow * .3 + near * .7 : state === 'kill' ? .12 : 0, .05); to(windF.frequency, (water ? 300 : 500) + 1800 * slow + near * 3000, .06); if (snd.wind) to(snd.wind.s.playbackRate, .5 + slow * .6, .07); to(ambG.gain, state === 'home' ? .4 : soft || state === 'kill' ? .25 : .8, .12); to(buzzG.gain, buzz * .6, .05);
   to(lp.frequency, water ? (soft ? 700 : 2400) : soft || state === 'kill' ? 2600 : 19000, .05); const r = fly || state === 'kill' ? Math.min(1, slow) : 1; if (Math.abs(r - rate) > .015) { rate = r; for (const s of playing) s.playbackRate.setTargetAtTime(s.base * (.55 + .45 * r), ac.currentTime, .03); }

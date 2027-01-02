@@ -26,8 +26,8 @@ android {
         applicationId 'com.hakkanshah.onebullet'
         minSdk 26
         targetSdk 36
-        versionCode((findProperty('code') ?: 14) as int)
-        versionName((findProperty('name_') ?: '1.10') as String)
+        versionCode((findProperty('code') ?: 15) as int)
+        versionName((findProperty('name_') ?: '1.11') as String)
         // Where new versions come from. -Pfeed=http://... points a build at a test server.
         def feed = findProperty('feed')
         buildConfigField 'String', 'FEED', "\"${feed ?: 'https://api.github.com/repos/HakkanShah/one-bullet/releases/latest'}\""
