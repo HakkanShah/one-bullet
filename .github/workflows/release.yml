@@ -1,0 +1,16 @@
+name: Release 1.12
+on:
+  push:
+    branches: [release-1.12]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "23c234805ac97fa797dc1dfe04f5b7be272e9dff5fa267a3fdd7072c859854e2  out/OneBullet-1.12.apk" | sha256sum -c
+      - run: gh release create v1.12 out/OneBullet-1.12.apk --target 7f0cb228a83115016aa6b9e5b1505869e008f76e --title "One Bullet 1.12" --notes-file out/notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
